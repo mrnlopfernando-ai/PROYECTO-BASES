@@ -1,5 +1,4 @@
 # PROYECTO-BASES
-# 🌽 PROYECTO – BASES DE DATOS
 ## Análisis de mercados agrícolas en Estados Unidos
 
 ### 1. Información general del conjunto de datos
