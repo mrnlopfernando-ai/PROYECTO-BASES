@@ -59,4 +59,8 @@ Sí. El conjunto de datos contiene campos que almacenan información descriptiva
 
 ### 12. ¿Cuál es el objetivo principal de este análisis, y cómo se implementará?
 
-El objetivo principal del proyecto es analizar la distribución geográfica y las
+El objetivo principal del proyecto es analizar la distribución geográfica y las características comerciales de los mercados agrícolas de Estados Unidos. Para ello, se estudiarán aspectos como los productos ofrecidos, los métodos de pago aceptados, los periodos de operación y otras características relevantes que permitan identificar patrones y tendencias.
+
+### 13. ¿Existen riesgos de sesgo, manejo de datos sensibles o dilemas éticos asociados con el procesamiento de estos datos?
+
+No se identifican riesgos éticos significativos relacionados con el manejo de datos personales sensibles, ya que se trata de información de dominio público. Sin embargo, existe un posible sesgo de selección debido a que la información proporcionada por los mercados fue voluntaria. Esto puede ocasionar que algunos registros tengan mayor nivel de detalle que otros y que la información no represente de manera completamente uniforme a todos los mercados agrícolas.
