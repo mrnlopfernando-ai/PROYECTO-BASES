@@ -1,28 +1,122 @@
 # PROYECTO-BASES
+# 🌽 PROYECTO – BASES DE DATOS
+## Análisis de mercados agrícolas en Estados Unidos
 
-¿Cuál es la información general contenida en el conjunto de datos?
-Este conjunto de datos contiene información sobre la ubicación, el horario, la presencia en redes sociales y el inventario de 8.677 mercados de agricultores locales en Estados Unidos, incluidos Puerto Rico y las Islas Vírgenes de los Estados Unidos. Las variables indicadoras permiten agrupar fácilmente los mercados según los métodos de pago que aceptan y los tipos de productos que ofrecen.
-¿Qué entidad u organismo es responsable de la recolección de la información?
-El departamento de Agricultura de Estados Unidos
-¿Qué necesidad o problema motivó la obtención de estos datos?
-Incentivar a la población estadounidense a consumir de los mercados granjeros de todo el país.
-¿Cuál es la fuente o repositorio donde se aloja el archivo?
-Wolfram Research, "U.S. Farmers Markets" from the Wolfram Data Repository (2016)   https://doi.org/10.24097/wolfram.73520.data
-¿Con qué frecuencia se actualizan los registros?
-La base de datos se creo el mes de Octubre del 2026, pero tiene registros desde el año 2009 y se actualiza frecuentemente cada mes.
-¿Cuál es el volumen total de registros (filas) y variables (columnas)?
-Tiene 8677 registros y 59 columnas
-¿Cuál es la definición técnica y el significado de cada campo?
+### 1. Información general del conjunto de datos
 
-¿Qué atributos son de naturaleza numérica?
-MarketID, Coordinates
-¿Qué campos representan categorías o etiquetas?
-MarketName, City, CityEntity, County, State, Zip, Location, Credit, WIC, WICcash, SFMNP, SNAP, Organic, BakedGoods, Cheese, Crafts, Flowers, Eggs, Seafood, Herbs, Vegetables, Honey, Jams, Maple, Meat, Nursery, Nuts, Plants, Poultry, Prepared, Soap, Trees, Wine, Coffee, Beans, Fruits, Grains, Juices, Mushrooms, PetFood, Tofu, WildHarvested.
-¿Existen columnas con descripciones o texto libre?
-Si
-¿Qué atributos representan marcas de tiempo, fechas o periodos?
-Season1Date, Season1Time, Season2Date, Season2Time, Season3Date, Season3Time, Season4Date, Season4Time, UpdateTime.
-¿Cuál es el objetivo principal de este análisis, y cómo se implementará?
-El objetivo principal del proyecto es analizar la distribución geográfica y las características comerciales de los mercados agrícolas de Estados Unidos ofreciendo información sobre los productos ofrecidos, los métodos de pago aceptados y los periodos de operación, entre otros.
-¿Existen riesgos de sesgo, manejo de datos sensibles o dilemas éticos asociados con el procesamiento de estos datos?
-No hay riesgos éticos al manejar estos datos, porque son datos de dominio público, aunque si hay riesgo de sesgo de datos ya que la información proporcionada fue voluntariamente y por eso hay atributos con más detalle en ciertos registros.
+Este conjunto de datos contiene información sobre la ubicación, los horarios de operación, la presencia en redes sociales y el inventario de **8,677 mercados de agricultores locales** en Estados Unidos, incluidos Puerto Rico y las Islas Vírgenes de los Estados Unidos.
+
+Además, cuenta con variables indicadoras que permiten clasificar los mercados según los métodos de pago que aceptan y los tipos de productos que ofrecen.
+
+### 2. Fuente y recolección de datos
+
+**Entidad responsable de la recolección:**
+
+Departamento de Agricultura de los Estados Unidos (USDA).
+
+**Necesidad que motivó la obtención de los datos:**
+
+Promover el consumo de productos locales y fomentar la participación de la población estadounidense en los mercados agrícolas de todo el país.
+
+**Fuente o repositorio:**
+
+Wolfram Research, *U.S. Farmers Markets*, Wolfram Data Repository (2016).
+
+[Consultar el conjunto de datos](https://doi.org/10.24097/wolfram.73520.data)
+
+### 3. Actualización de los registros
+
+La base de datos fue creada en octubre de 2026. Sin embargo, contiene registros que datan desde 2009 y presenta actualizaciones frecuentes, aproximadamente de manera mensual.
+
+### 4. Dimensiones del conjunto de datos
+
+| Característica | Cantidad |
+|:---|---:|
+| Registros (filas) | 8,677 |
+| Variables (columnas) | 59 |
+
+### 5. Clasificación de las variables
+
+**5.1. Variables numéricas**
+
+- `MarketID`
+- `Coordinates`
+
+**5.2. Variables categóricas o de clasificación**
+
+- `MarketName`
+- `City`
+- `CityEntity`
+- `County`
+- `State`
+- `Zip`
+- `Location`
+- `Credit`
+- `WIC`
+- `WICcash`
+- `SFMNP`
+- `SNAP`
+- `Organic`
+- `BakedGoods`
+- `Cheese`
+- `Crafts`
+- `Flowers`
+- `Eggs`
+- `Seafood`
+- `Herbs`
+- `Vegetables`
+- `Honey`
+- `Jams`
+- `Maple`
+- `Meat`
+- `Nursery`
+- `Nuts`
+- `Plants`
+- `Poultry`
+- `Prepared`
+- `Soap`
+- `Trees`
+- `Wine`
+- `Coffee`
+- `Beans`
+- `Fruits`
+- `Grains`
+- `Juices`
+- `Mushrooms`
+- `PetFood`
+- `Tofu`
+- `WildHarvested`
+
+**5.3. Variables de texto libre**
+
+Sí. El conjunto de datos contiene columnas con información descriptiva y textual.
+
+**5.4. Variables temporales**
+
+- `Season1Date`
+- `Season1Time`
+- `Season2Date`
+- `Season2Time`
+- `Season3Date`
+- `Season3Time`
+- `Season4Date`
+- `Season4Time`
+- `UpdateTime`
+
+### 6. Objetivo del análisis
+
+El objetivo principal del proyecto es analizar la distribución geográfica y las características comerciales de los mercados agrícolas de Estados Unidos.
+
+Para ello, se estudiarán aspectos como:
+
+- La distribución geográfica de los mercados.
+- Los tipos de productos que ofrecen.
+- Los métodos de pago que aceptan.
+- Los periodos y horarios de operación.
+- Otras características relevantes para identificar patrones y tendencias.
+
+### 7. Consideraciones éticas y posibles sesgos
+
+Al tratarse de información de dominio público, no se identifican riesgos significativos relacionados con el manejo de datos personales sensibles.
+
+Sin embargo, existe un posible sesgo de selección, ya que la información proporcionada por los mercados fue voluntaria. Esto puede provocar que algunos registros contengan mayor nivel de detalle que otros y que la base de datos no represente de manera completamente uniforme a todos los mercados agrícolas.
