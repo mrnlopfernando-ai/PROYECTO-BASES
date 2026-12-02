@@ -681,109 +681,186 @@ El objetivo es evitar la generación de combinaciones innecesarias entre product
 
 3.3  Diagrama Entidad-Relación 
 
-### 3.3. Diagrama Entidad-Relación
+## 3.3. Diagrama Entidad-Relación
+
+A partir del análisis de las dependencias funcionales y multivaluadas, se diseñó un esquema relacional compuesto por siete tablas. La descomposición busca separar los conjuntos de productos, métodos de pago y temporadas asociados a cada mercado, evitando almacenar múltiples valores independientes dentro de una misma relación.
+
+El siguiente diagrama representa la estructura implementada en PostgreSQL:
 
 ```mermaid
 erDiagram
-    MARKET ||--|| MARKET_LOCATION : tiene
-    STATE ||--o{ CITY : contiene
-    STATE ||--o{ COUNTY : contiene
-    CITY ||--o{ MARKET_LOCATION : ubica
-    COUNTY ||--o{ MARKET_LOCATION : ubica
+    market ||--o{ market_product : offers
+    product ||--o{ market_product : includes
 
-    MARKET ||--o{ MARKET_CONTACT : tiene
-    CONTACT_TYPE ||--o{ MARKET_CONTACT : clasifica
+    market ||--o{ market_payment : accepts
+    payment_method ||--o{ market_payment : includes
 
-    MARKET ||--o{ SEASON : presenta
-    SEASON ||--o{ SEASON_SCHEDULE : incluye
+    market ||--o{ market_season : has
+    market_season ||--o{ market_season_schedule : contains
 
-    MARKET ||--o{ MARKET_PRODUCT : ofrece
-    PRODUCT ||--o{ MARKET_PRODUCT : registra
-
-    MARKET ||--o{ MARKET_PAYMENT : acepta
-    PAYMENT_METHOD ||--o{ MARKET_PAYMENT : registra
-
-    MARKET {
-        bigint MarketID PK
-        text MarketName
-        text UpdateTime
+    market {
+        BIGINT market_id PK
+        TEXT market_name
+        TEXT website
+        TEXT facebook
+        TEXT twitter
+        TEXT youtube
+        TEXT other_media
+        TEXT address
+        TEXT city
+        TEXT city_entity
+        TEXT county
+        TEXT state
+        TEXT zip
+        TEXT coordinates
+        TEXT location
+        TEXT organic
+        TEXT update_time
+        BOOLEAN product_info_available
     }
 
-    MARKET_LOCATION {
-        bigint MarketID PK, FK
-        text Address
-        text Zip
-        numeric Latitude
-        numeric Longitude
-        text LocationType
-        int CityID FK
-        int CountyID FK
+    product {
+        SMALLINT product_id PK
+        TEXT product_name UK
     }
 
-    STATE {
-        int StateID PK
-        text StateName
+    market_product {
+        BIGINT market_id PK, FK
+        SMALLINT product_id PK, FK
     }
 
-    CITY {
-        int CityID PK
-        text CityName
-        int StateID FK
+    payment_method {
+        SMALLINT payment_id PK
+        TEXT payment_name UK
     }
 
-    COUNTY {
-        int CountyID PK
-        text CountyName
-        int StateID FK
+    market_payment {
+        BIGINT market_id PK, FK
+        SMALLINT payment_id PK, FK
     }
 
-    CONTACT_TYPE {
-        int ContactTypeID PK
-        text ContactType
+    market_season {
+        BIGINT market_id PK, FK
+        SMALLINT season_number PK
+        TEXT date_expression
     }
 
-    MARKET_CONTACT {
-        int ContactID PK
-        bigint MarketID FK
-        int ContactTypeID FK
-        text ContactValue
-    }
-
-    SEASON {
-        int SeasonID PK
-        bigint MarketID FK
-        int SeasonNumber
-        date StartDate
-        date EndDate
-    }
-
-    SEASON_SCHEDULE {
-        int ScheduleID PK
-        int SeasonID FK
-        text Weekday
-        time OpeningTime
-        time ClosingTime
-    }
-
-    PRODUCT {
-        int ProductID PK
-        text ProductName
-    }
-
-    MARKET_PRODUCT {
-        bigint MarketID PK, FK
-        int ProductID PK, FK
-        text AvailabilityStatus
-    }
-
-    PAYMENT_METHOD {
-        int PaymentMethodID PK
-        text PaymentName
-    }
-
-    MARKET_PAYMENT {
-        bigint MarketID PK, FK
-        int PaymentMethodID PK, FK
-        text AcceptanceStatus
+    market_season_schedule {
+        BIGINT market_id PK, FK
+        SMALLINT season_number PK, FK
+        SMALLINT schedule_number PK
+        TEXT schedule_text
     }
 ```
+
+### 3.3.1. Descripción de las entidades
+
+El esquema está compuesto por las siguientes siete tablas:
+
+**1. `market`**
+
+Es la tabla principal del modelo y almacena la información general de los 8,677 mercados agrícolas. Su llave primaria es `market_id`, que corresponde al atributo original `MarketID`.
+
+Contiene información de identificación, contacto, ubicación geográfica, características del mercado y fecha de actualización.
+
+Adicionalmente, incluye el atributo `product_info_available`, que permite identificar si existe información conocida para los 29 atributos de productos de un mercado.
+
+**2. `product`**
+
+Contiene el catálogo de los 29 tipos de productos identificados en el conjunto de datos original.
+
+Su llave primaria es `product_id`, mientras que `product_name` tiene una restricción de unicidad.
+
+**3. `market_product`**
+
+Es una tabla intermedia que relaciona los mercados con los productos que ofrecen.
+
+Está formada por las llaves foráneas `market_id` y `product_id`, que conjuntamente constituyen su llave primaria.
+
+Se almacenan únicamente las relaciones cuyo valor original era `True`.
+
+**4. `payment_method`**
+
+Contiene el catálogo de los cinco métodos de pago y programas de asistencia identificados en el conjunto de datos: Credit, WIC, WICcash, SFMNP y SNAP.
+
+Su llave primaria es `payment_id` y `payment_name` tiene una restricción de unicidad.
+
+**5. `market_payment`**
+
+Relaciona los mercados con los métodos de pago que aceptan.
+
+Utiliza `market_id` y `payment_id` como llaves foráneas y ambas columnas conforman su llave primaria compuesta.
+
+Se almacenan únicamente las relaciones cuyo valor original era `True`.
+
+**6. `market_season`**
+
+Almacena las temporadas de operación de cada mercado. Un mercado puede tener hasta cuatro temporadas.
+
+Su llave primaria está compuesta por `market_id` y `season_number`. La columna `date_expression` conserva la representación original de las fechas para evitar perder información sobre sus diferentes formatos y niveles de precisión.
+
+**7. `market_season_schedule`**
+
+Almacena individualmente los horarios correspondientes a cada temporada.
+
+Su llave primaria está compuesta por `market_id`, `season_number` y `schedule_number`. Las dos primeras columnas también forman una llave foránea compuesta que referencia a `market_season`.
+
+La columna `schedule_text` conserva la descripción original de cada horario, después de separar los distintos horarios que estaban almacenados en una misma cadena de texto.
+
+### 3.3.2. Relaciones entre las entidades
+
+Las relaciones principales del modelo son las siguientes:
+
+- Un mercado puede ofrecer varios productos y un producto puede estar disponible en varios mercados. Esta relación muchos a muchos se representa mediante `market_product`.
+- Un mercado puede aceptar varios métodos de pago y un mismo método puede ser aceptado por diferentes mercados. Esta relación muchos a muchos se representa mediante `market_payment`.
+- Un mercado puede tener varias temporadas de operación. Cada temporada pertenece a un único mercado.
+- Una temporada puede contener varios horarios individuales, mientras que cada horario pertenece a una sola temporada.
+
+Las relaciones se implementaron mediante llaves primarias, llaves foráneas y restricciones de integridad referencial.
+
+### 3.3.3. Tratamiento de los valores desconocidos
+
+Durante el análisis exploratorio se identificó que los 29 atributos de productos presentan dos situaciones: mercados con información conocida para todos los productos y mercados cuyos 29 atributos están marcados como desconocidos.
+
+Para conservar esta distinción, se incorporó `product_info_available` en la tabla `market`:
+
+- `TRUE`: existe información conocida para los 29 atributos de productos.
+- `FALSE`: los 29 atributos de productos presentan valores desconocidos.
+
+En `market_product` solamente se registran los productos cuyo valor original era `True`. Por lo tanto, cuando `product_info_available` es `TRUE`, la ausencia de una relación indica que el mercado no reportó ofrecer ese producto. Cuando es `FALSE`, no es posible determinar si lo ofrece o no.
+
+Para los métodos de pago, los cinco atributos originales no presentaron valores faltantes. Por esta razón, `market_payment` registra únicamente los métodos cuyo valor original era `True`.
+
+Este tratamiento permite evitar que la ausencia de una relación se interprete incorrectamente como una respuesta negativa cuando realmente representa información desconocida.
+
+### 3.3.4. Validación de la implementación
+
+Después de crear las siete tablas, se realizó la carga de información desde `staging_farmers_markets`.
+
+Los resultados obtenidos mediante consultas de validación fueron los siguientes:
+
+| Tabla | Registros cargados |
+|---|---:|
+| `market` | 8,677 |
+| `product` | 29 |
+| `market_product` | 75,297 |
+| `payment_method` | 5 |
+| `market_payment` | 14,279 |
+| `market_season` | 6,138 |
+| `market_season_schedule` | 7,683 |
+
+También se verificó la distribución del indicador `product_info_available`:
+
+| Disponibilidad de información | Mercados |
+|---|---:|
+| TRUE | 5,633 |
+| FALSE | 3,044 |
+| **Total** | **8,677** |
+
+Las cantidades obtenidas coincidieron con los resultados del análisis exploratorio previo, por lo que se validó cuantitativamente la carga inicial de las siete tablas.
+
+Los scripts utilizados para crear, cargar y validar el esquema se encuentran en la carpeta `sql/` del repositorio.
+
+- `26_create_normalized_schema.sql`: creación de las siete tablas y sus restricciones.
+- `27_load_normalized_data.sql`: carga de los datos desde la tabla de staging.
+- `28_validate_normalized_load.sql`: validación de las cantidades de registros cargados.
