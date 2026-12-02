@@ -1,51 +1,170 @@
-#  PROYECTO - BASES
+# PROYECTO - BASES DE DATOS
+
 ## Análisis de mercados agrícolas de Estados Unidos
 
-### 1. ¿Cuál es la información general contenida en el conjunto de datos?
+# 1. Selección del conjunto de datos
 
-Este conjunto de datos contiene información sobre la ubicación, los horarios de operación, la presencia en redes sociales y el inventario de **8,677 mercados de agricultores locales** en Estados Unidos, incluidos Puerto Rico y las Islas Vírgenes de los Estados Unidos. Además, cuenta con variables indicadoras que permiten clasificar los mercados según los métodos de pago que aceptan y los tipos de productos que ofrecen.
+### 1.1. Información general del conjunto de datos
 
-### 2. ¿Qué entidad u organismo es responsable de la recolección de la información?
+El conjunto de datos **U.S. Farmers Markets** contiene información sobre la ubicación, los horarios de operación, la presencia en redes sociales y los productos ofrecidos por **8,677 mercados agrícolas locales** en Estados Unidos, incluidos Puerto Rico y las Islas Vírgenes de los Estados Unidos.
 
-El **Departamento de Agricultura de los Estados Unidos (USDA)**.
+Además, incorpora variables indicadoras que permiten clasificar los mercados según los métodos de pago que aceptan y los tipos de productos que ofrecen.
 
-### 3. ¿Qué necesidad o problema motivó la obtención de estos datos?
+El conjunto de datos cuenta con 59 atributos que permiten analizar características geográficas, comerciales y operativas de los mercados agrícolas.
 
-Promover el consumo de productos locales e incentivar a la población estadounidense a comprar en los mercados agrícolas de todo el país.
+### 1.2. Entidad u organismo responsable de la recolección
 
-### 4. ¿Cuál es la fuente o repositorio donde se aloja el archivo?
+El organismo responsable de la información original es el **Departamento de Agricultura de los Estados Unidos (USDA)**, a través de su división Agricultural Marketing Service (AMS).
 
-Wolfram Research, *U.S. Farmers Markets*, Wolfram Data Repository (2016).
+### 1.3. Necesidad o problema que motivó la obtención de los datos
 
-[https://doi.org/10.24097/wolfram.73520.data](https://doi.org/10.24097/wolfram.73520.data)
+La información forma parte de los directorios de alimentos locales del USDA, cuyo propósito es facilitar a los consumidores la identificación de mercados agrícolas y el acceso a información sobre sus ubicaciones, horarios, productos disponibles y métodos de pago aceptados.
 
-### 5. ¿Con qué frecuencia se actualizan los registros?
+Asimismo, permite a los productores y administradores de mercados dar visibilidad a sus establecimientos y facilitar su conexión con consumidores interesados en adquirir productos locales.
 
-La base de datos fue creada en octubre de 2026. Sin embargo, contiene registros desde el año 2009 y presenta actualizaciones frecuentes, aproximadamente de manera mensual.
+### 1.4. Fuente o repositorio donde se aloja el archivo
 
-### 6. ¿Cuál es el volumen total de registros (filas) y variables (columnas)?
+El conjunto de datos utilizado se obtuvo de **Wolfram Research**, dentro de Wolfram Data Repository, bajo el nombre *U.S. Farmers Markets*.
+
+- **Repositorio:** Wolfram Data Repository.
+- **Fecha de creación del recurso:** 19 de octubre de 2016.
+- **Fuente original:** USDA, Local Food Directories: National Farmers Market Directory.
+- **Fecha de los metadatos de la fuente original:** 3 de octubre de 2016.
+- **Licencia indicada:** Public Domain.
+
+Enlaces de acceso:
+
+- [U.S. Farmers Markets - Wolfram Data Repository](https://datarepository.wolframcloud.com/resources/U.S.-Farmers-Markets)
+- [Identificador DOI del conjunto de datos](https://doi.org/10.24097/wolfram.73520.data)
+- [National Farmers Market Directory - USDA](https://www.ams.usda.gov/local-food-directories/farmersmarkets)
+
+### 1.5. Frecuencia de actualización de los registros
+
+La versión utilizada corresponde al recurso publicado en Wolfram Data Repository en octubre de 2016.
+
+No se especifica una periodicidad fija de actualización para esta versión del conjunto de datos. El atributo `UpdateTime` contiene información sobre la fecha de actualización de los registros individuales, pero esto no permite afirmar que la base completa se actualice con una frecuencia mensual.
+
+De acuerdo con los valores examinados, existen fechas de actualización que van desde registros que indican únicamente el año 2009 hasta registros con fecha y hora en agosto de 2016.
+
+El directorio original del USDA permite que los administradores de los mercados actualicen su información, por lo que debe distinguirse entre la versión histórica analizada y el directorio que actualmente mantiene la institución.
+
+### 1.6. Volumen total de registros y variables
+
+El conjunto de datos contiene:
 
 - **Registros (filas):** 8,677.
 - **Variables (columnas):** 59.
 
-### 7. ¿Cuál es la definición técnica y el significado de cada campo?
+Estas dimensiones fueron verificadas durante la carga de los datos en PostgreSQL.
 
-Cada campo representa un atributo específico de los mercados agrícolas. Estos permiten identificar los mercados, conocer su ubicación, consultar sus horarios de operación, identificar los métodos de pago aceptados y conocer los productos que ofrecen.
+### 1.7. Diccionario de datos
 
-### 8. ¿Qué atributos son de naturaleza numérica?
+A continuación se presenta la descripción técnica y el significado de cada uno de los 59 atributos del conjunto de datos.
 
-- `MarketID`
-- `Coordinates`
+| Atributo | Definición técnica y significado |
+|---|---|
+| `MarketID` | Identificador numérico único asignado a cada mercado agrícola. |
+| `MarketName` | Nombre comercial del mercado agrícola. |
+| `Website` | Dirección del sitio web oficial del mercado, cuando está disponible. |
+| `Facebook` | Dirección o referencia al perfil del mercado en Facebook. |
+| `Twitter` | Dirección o referencia al perfil del mercado en Twitter. |
+| `YouTube` | Dirección o referencia al canal del mercado en YouTube. |
+| `OtherMedia` | Información sobre otros medios o plataformas digitales asociados al mercado. |
+| `Address` | Dirección física del mercado agrícola. |
+| `City` | Nombre de la ciudad donde se encuentra el mercado. |
+| `CityEntity` | Representación estructurada de la entidad geográfica correspondiente a la ciudad. |
+| `County` | Condado al que pertenece el mercado, representado mediante una entidad geográfica. |
+| `State` | Estado de Estados Unidos donde se encuentra el mercado. |
+| `Zip` | Código postal correspondiente a la ubicación del mercado. |
+| `Season1Date` | Periodo de operación correspondiente a la primera temporada del mercado. |
+| `Season1Time` | Días y horarios de operación durante la primera temporada. |
+| `Season2Date` | Periodo de operación correspondiente a la segunda temporada. |
+| `Season2Time` | Días y horarios de operación durante la segunda temporada. |
+| `Season3Date` | Periodo de operación correspondiente a la tercera temporada. |
+| `Season3Time` | Días y horarios de operación durante la tercera temporada. |
+| `Season4Date` | Periodo de operación correspondiente a la cuarta temporada. |
+| `Season4Time` | Días y horarios de operación durante la cuarta temporada. |
+| `Coordinates` | Coordenadas geográficas del mercado, representadas mediante latitud y longitud. |
+| `Location` | Tipo de lugar o establecimiento físico donde opera el mercado. |
+| `Credit` | Indicador de si el mercado acepta pagos con tarjetas de crédito. |
+| `WIC` | Indicador de participación o aceptación del programa Women, Infants, and Children (WIC). |
+| `WICcash` | Indicador de aceptación de los beneficios en efectivo del programa WIC. |
+| `SFMNP` | Indicador de participación en el Senior Farmers Market Nutrition Program. |
+| `SNAP` | Indicador de aceptación del programa Supplemental Nutrition Assistance Program. |
+| `Organic` | Indicador de si el mercado reporta ofrecer productos orgánicos. |
+| `BakedGoods` | Indicador de disponibilidad de productos horneados. |
+| `Cheese` | Indicador de disponibilidad de queso. |
+| `Crafts` | Indicador de disponibilidad de artesanías. |
+| `Flowers` | Indicador de disponibilidad de flores. |
+| `Eggs` | Indicador de disponibilidad de huevos. |
+| `Seafood` | Indicador de disponibilidad de productos del mar. |
+| `Herbs` | Indicador de disponibilidad de hierbas y plantas aromáticas. |
+| `Vegetables` | Indicador de disponibilidad de verduras y vegetales. |
+| `Honey` | Indicador de disponibilidad de miel. |
+| `Jams` | Indicador de disponibilidad de mermeladas y conservas. |
+| `Maple` | Indicador de disponibilidad de productos derivados del arce, como jarabe de maple. |
+| `Meat` | Indicador de disponibilidad de carne. |
+| `Nursery` | Indicador de disponibilidad de productos de vivero. |
+| `Nuts` | Indicador de disponibilidad de nueces y frutos secos. |
+| `Plants` | Indicador de disponibilidad de plantas. |
+| `Poultry` | Indicador de disponibilidad de aves de corral y sus productos. |
+| `Prepared` | Indicador de disponibilidad de alimentos preparados. |
+| `Soap` | Indicador de disponibilidad de jabones. |
+| `Trees` | Indicador de disponibilidad de árboles. |
+| `Wine` | Indicador de disponibilidad de vino. |
+| `Coffee` | Indicador de disponibilidad de café. |
+| `Beans` | Indicador de disponibilidad de frijoles y otras legumbres. |
+| `Fruits` | Indicador de disponibilidad de frutas. |
+| `Grains` | Indicador de disponibilidad de granos y cereales. |
+| `Juices` | Indicador de disponibilidad de jugos. |
+| `Mushrooms` | Indicador de disponibilidad de hongos y setas. |
+| `PetFood` | Indicador de disponibilidad de alimentos para mascotas. |
+| `Tofu` | Indicador de disponibilidad de tofu. |
+| `WildHarvested` | Indicador de disponibilidad de productos recolectados de manera silvestre. |
+| `UpdateTime` | Fecha o marca de tiempo correspondiente a la última actualización registrada para el mercado. |
 
-### 9. ¿Qué campos representan categorías o etiquetas?
+En los atributos indicadores, los valores originales pueden ser `True`, `False` o `Missing["Unknown"]`. Por lo tanto, un valor desconocido no debe interpretarse automáticamente como una respuesta negativa.
 
-`MarketName`, `City`, `CityEntity`, `County`, `State`, `Zip`, `Location`, `Credit`, `WIC`, `WICcash`, `SFMNP`, `SNAP`, `Organic`, `BakedGoods`, `Cheese`, `Crafts`, `Flowers`, `Eggs`, `Seafood`, `Herbs`, `Vegetables`, `Honey`, `Jams`, `Maple`, `Meat`, `Nursery`, `Nuts`, `Plants`, `Poultry`, `Prepared`, `Soap`, `Trees`, `Wine`, `Coffee`, `Beans`, `Fruits`, `Grains`, `Juices`, `Mushrooms`, `PetFood`, `Tofu` y `WildHarvested`.
+### 1.8. Atributos de naturaleza numérica
 
-### 10. ¿Existen columnas con descripciones o texto libre?
+Los atributos que contienen información numérica son:
 
-Sí. El conjunto de datos contiene campos que almacenan información descriptiva y textual sobre los mercados.
+- `MarketID`: identificador numérico que permite distinguir cada mercado. Aunque está representado mediante un número, no constituye una variable cuantitativa de medición.
+- `Coordinates`: contiene dos componentes numéricos, latitud y longitud, que permiten representar geográficamente la ubicación de cada mercado.
 
-### 11. ¿Qué atributos representan marcas de tiempo, fechas o periodos?
+El atributo `Zip` contiene códigos postales numéricos, pero se considera categórico porque funciona como una etiqueta de identificación geográfica y no como una cantidad medible.
+
+### 1.9. Campos que representan categorías o etiquetas
+
+El conjunto de datos contiene diferentes atributos categóricos:
+
+**Información geográfica:**
+
+`City`, `CityEntity`, `County`, `State`, `Zip` y `Location`.
+
+**Información de identificación y contacto:**
+
+`MarketName`, `Website`, `Facebook`, `Twitter`, `YouTube`, `OtherMedia` y `Address`.
+
+**Métodos de pago y programas de asistencia:**
+
+`Credit`, `WIC`, `WICcash`, `SFMNP` y `SNAP`.
+
+**Características y productos ofrecidos:**
+
+`Organic`, `BakedGoods`, `Cheese`, `Crafts`, `Flowers`, `Eggs`, `Seafood`, `Herbs`, `Vegetables`, `Honey`, `Jams`, `Maple`, `Meat`, `Nursery`, `Nuts`, `Plants`, `Poultry`, `Prepared`, `Soap`, `Trees`, `Wine`, `Coffee`, `Beans`, `Fruits`, `Grains`, `Juices`, `Mushrooms`, `PetFood`, `Tofu` y `WildHarvested`.
+
+### 1.10. Columnas con descripciones o texto libre
+
+Sí. El conjunto de datos contiene campos de naturaleza textual que almacenan información descriptiva o referencias externas.
+
+Entre ellos se encuentran `MarketName`, `Address`, `City`, `Website`, `Facebook`, `Twitter`, `YouTube` y `OtherMedia`.
+
+También existen atributos que contienen representaciones textuales estructuradas, como `CityEntity`, `County`, `State`, `Zip`, `Coordinates` y los periodos de operación.
+
+### 1.11. Atributos que representan fechas, marcas de tiempo o periodos
+
+Los atributos temporales son:
 
 - `Season1Date`
 - `Season1Time`
@@ -57,10 +176,465 @@ Sí. El conjunto de datos contiene campos que almacenan información descriptiva
 - `Season4Time`
 - `UpdateTime`
 
-### 12. ¿Cuál es el objetivo principal de este análisis, y cómo se implementará?
+Los primeros ocho campos permiten representar los periodos y horarios de operación de los mercados durante distintas temporadas. `UpdateTime` registra información temporal relacionada con la actualización de cada mercado.
 
-El objetivo principal del proyecto es analizar la distribución geográfica y las características comerciales de los mercados agrícolas de Estados Unidos. Para ello, se estudiarán aspectos como los productos ofrecidos, los métodos de pago aceptados, los periodos de operación y otras características relevantes que permitan identificar patrones y tendencias.
+### 1.12. Objetivo principal del análisis y forma de implementación
 
-### 13. ¿Existen riesgos de sesgo, manejo de datos sensibles o dilemas éticos asociados con el procesamiento de estos datos?
+El objetivo principal del proyecto es analizar la distribución geográfica y las características comerciales de los mercados agrícolas de Estados Unidos.
 
-No se identifican riesgos éticos significativos relacionados con el manejo de datos personales sensibles, ya que se trata de información de dominio público. Sin embargo, existe un posible sesgo de selección debido a que la información proporcionada por los mercados fue voluntaria. Esto puede ocasionar que algunos registros tengan mayor nivel de detalle que otros y que la información no represente de manera completamente uniforme a todos los mercados agrícolas.
+Se busca identificar patrones relacionados con su ubicación, productos ofrecidos, métodos de pago aceptados y periodos de operación.
+
+Para alcanzar este objetivo, se utilizará SQL y PostgreSQL para realizar la limpieza, transformación y normalización de los datos. Posteriormente, se diseñará un esquema relacional que permita realizar consultas analíticas sobre las distintas entidades identificadas.
+
+Entre las posibles entidades que se estudiarán durante la normalización se encuentran:
+
+- Mercados agrícolas.
+- Ubicaciones geográficas.
+- Temporadas y horarios de operación.
+- Métodos de pago y programas de asistencia.
+- Productos y categorías ofrecidas.
+
+### 1.13. Consideraciones éticas, sesgos y manejo de información
+
+El conjunto de datos contiene información pública de establecimientos comerciales, incluyendo sus nombres, direcciones, coordenadas geográficas y medios de contacto.
+
+No se identifican campos destinados a almacenar datos personales sensibles de consumidores. Sin embargo, el procesamiento de la información requiere considerar los siguientes aspectos:
+
+- **Sesgo de selección:** los registros del directorio son proporcionados voluntariamente por los mercados o sus administradores, por lo que la cobertura puede no ser completamente representativa de todos los mercados existentes.
+- **Información incompleta:** algunos establecimientos presentan campos sin información o con valores desconocidos.
+- **Actualización de registros:** algunos datos pueden estar desactualizados, dependiendo de la última fecha en que fueron revisados por sus responsables.
+- **Duplicación de información:** pueden existir establecimientos con nombres similares o registros que requieran revisión para determinar si corresponden al mismo mercado.
+- **Precisión geográfica:** las coordenadas y direcciones deben conservarse con cuidado para evitar errores en la representación de las ubicaciones.
+
+Por lo anterior, los resultados del análisis deberán interpretarse considerando las limitaciones de cobertura, actualización y calidad de los datos originales.
+
+---
+
+# 2. Limpieza y carga preliminar de datos
+
+## 2.1. Preparación de la base de datos y tabla de staging
+
+Para llevar a cabo el proyecto se utilizó PostgreSQL como sistema de gestión de bases de datos y DBeaver como herramienta para administrar la conexión, ejecutar consultas SQL y realizar la importación inicial del archivo CSV.
+
+Se creó una base de datos denominada `farmers_markets` y, dentro del esquema `public`, se creó la tabla `staging_farmers_markets`.
+
+La tabla de staging contiene los 59 atributos originales del conjunto de datos.
+
+### Estructura inicial
+
+Se utilizaron los siguientes tipos de datos:
+
+- `MarketID`: `BIGINT`.
+- Los 58 atributos restantes: `TEXT`.
+
+Se decidió conservar los valores originales en formato textual durante esta etapa, ya que varios campos contienen representaciones especiales provenientes de Wolfram Language, como:
+
+- `Entity[...]`
+- `GeoPosition[...]`
+- `DateObject[...]`
+- `Interval[...]`
+- `Hyperlink[...]`
+- `Missing["NotAvailable"]`
+- `Missing["Unknown"]`
+
+Conservar estas representaciones permite examinar la información original antes de aplicar transformaciones y conversiones a tipos de datos específicos.
+
+La creación de la tabla se encuentra documentada en el siguiente script:
+
+[`sql/01_create_staging.sql`](sql/01_create_staging.sql).
+
+## 2.2. Procedimiento de carga de datos
+
+La carga inicial se realizó mediante el asistente **Data Transfer** de DBeaver, utilizando el archivo `U.S.-Farmers-Markets.csv`.
+
+Los pasos seguidos fueron:
+
+1. Crear la base de datos `farmers_markets`.
+2. Crear la tabla `staging_farmers_markets` mediante SQL.
+3. Seleccionar el archivo CSV original como fuente de importación.
+4. Configurar los parámetros de lectura del archivo:
+   - Formato: CSV.
+   - Codificación: UTF-8.
+   - Separador de columnas: coma (`,`).
+   - Carácter de comillas: comillas dobles (`"`).
+   - Carácter de escape: vacío.
+   - Encabezados: primera fila del archivo.
+5. Seleccionar `public.staging_farmers_markets` como tabla de destino.
+6. Ejecutar la transferencia de datos.
+7. Verificar la cantidad de registros y la unicidad de `MarketID`.
+
+Durante los intentos iniciales de importación se identificó una carga duplicada. Para corregirla, se vació la tabla de staging mediante `TRUNCATE TABLE` y se realizó nuevamente la importación completa.
+
+### Validación de la carga final
+
+Los resultados obtenidos mediante consultas SQL fueron:
+
+| Indicador | Resultado |
+|---|---:|
+| Total de registros | 8,677 |
+| Valores distintos de `MarketID` | 8,677 |
+| `MarketID` nulos | 0 |
+| Identificadores repetidos | 0 |
+| Columnas | 59 |
+
+La carga final fue validada mediante consultas de conteo total, identificación de valores distintos y búsqueda de identificadores repetidos.
+
+Por lo tanto, la tabla de staging contiene 8,677 registros correspondientes a 8,677 identificadores distintos.
+
+**Nota de reproducibilidad:** la importación se realizó mediante el asistente gráfico de DBeaver. El procedimiento se describe en esta sección, pero todavía debe incorporarse un mecanismo de carga reproducible mediante script para automatizar la importación del CSV sin depender de la interfaz gráfica.
+
+## 2.3. Scripts SQL utilizados
+
+Los scripts del proyecto se encuentran organizados en la carpeta `sql/` del repositorio de GitHub.
+
+| Archivo | Objetivo |
+|---|---|
+| [`01_create_staging.sql`](sql/01_create_staging.sql) | Crear la tabla inicial de staging con los 59 atributos originales. |
+| [`02_unique_attributes.sql`](sql/02_unique_attributes.sql) | Identificar atributos cuyos valores son completamente únicos. |
+| [`03_date_ranges.sql`](sql/03_date_ranges.sql) | Extraer las fechas almacenadas como texto y determinar sus rangos mínimos y máximos. |
+| [`04_numeric_statistics.sql`](sql/04_numeric_statistics.sql) | Calcular valores mínimos, máximos y promedios de los atributos numéricos y las coordenadas geográficas. |
+| [`05_categorical_duplicates.sql`](sql/05_categorical_duplicates.sql) | Identificar los valores categóricos que aparecen repetidamente en distintos registros. |
+| [`06_redundant_columns.sql`](sql/06_redundant_columns.sql) | Comparar información geográfica entre diferentes atributos para identificar posibles redundancias. |
+| [`07_categorical_distribution.sql`](sql/07_categorical_distribution.sql) | Obtener las frecuencias y porcentajes de las categorías presentes en los atributos categóricos. |
+| [`08_null_values.sql`](sql/08_null_values.sql) | Contabilizar valores nulos, marcadores de ausencia de información y cadenas vacías en cada columna. |
+| [`09_inconsistencies.sql`](sql/09_inconsistencies.sql) | Identificar posibles inconsistencias en valores booleanos, códigos postales, coordenadas, enlaces y atributos geográficos. |
+
+Los scripts se ejecutaron sobre la tabla `public.staging_farmers_markets` y sus resultados se utilizaron para documentar el análisis exploratorio.
+
+## 2.4. Análisis exploratorio con SQL
+
+El análisis exploratorio se realizó mediante consultas SQL en PostgreSQL. Su propósito fue conocer la estructura, distribución y calidad de los datos antes de comenzar el proceso de normalización.
+
+### A. Atributos con valores únicos
+
+**Objetivo:** Identificar las columnas cuyos valores no se repiten entre los registros del conjunto de datos.
+
+**Procedimiento:** Se utilizó una consulta que analiza cada atributo de la tabla, calcula la cantidad de valores distintos y la compara con el total de registros.
+
+**Resultados:**
+
+Únicamente se identificó un atributo con valores completamente únicos:
+
+| Atributo | Total de registros | Valores distintos | Valores nulos |
+|---|---:|---:|---:|
+| MarketID | 8,677 | 8,677 | 0 |
+
+**Interpretación:**
+
+`MarketID` permite identificar individualmente cada uno de los mercados agrícolas registrados. Por lo tanto, puede considerarse una clave candidata para el diseño del esquema relacional.
+
+No se identificaron otras columnas cuyos valores fueran completamente únicos.
+
+### B. Rango de fechas
+
+**Objetivo:** Determinar las fechas mínimas y máximas presentes en los atributos temporales.
+
+**Procedimiento:** Se analizaron los campos `Season1Date`, `Season2Date`, `Season3Date`, `Season4Date` y `UpdateTime`.
+
+Debido a que estos atributos se encontraban almacenados como texto y contenían expresiones como `DateObject[...]` e `Interval[...]`, se utilizaron expresiones regulares para extraer los componentes de año, mes y día.
+
+Posteriormente, se utilizaron las funciones de fechas de PostgreSQL para obtener los valores mínimos y máximos.
+
+**Resultados:**
+
+Los rangos correspondientes a las fechas completas identificadas fueron:
+
+| Atributo | Fecha mínima | Fecha máxima | Fechas encontradas |
+|---|---|---|---:|
+| Season1Date | 2010-04-01 | 2020-08-01 | 8,993 |
+| Season2Date | 2011-09-01 | 2018-06-30 | 794 |
+| Season3Date | 2012-01-01 | 2017-10-26 | 144 |
+| Season4Date | 2015-05-01 | 2017-01-15 | 11 |
+| UpdateTime | 2010-04-07 | 2016-08-23 | 6,207 |
+
+Adicionalmente, se encontraron valores con diferentes niveles de precisión:
+
+- `Season1Date`: 1,643 apariciones con precisión de año y mes, y 2 únicamente con año.
+- `Season2Date`: 47 apariciones con precisión de año y mes.
+- `Season3Date`: 10 apariciones con precisión de año y mes.
+- `UpdateTime`: 2,470 apariciones que contienen únicamente el año.
+
+**Interpretación:**
+
+Los resultados muestran que los mercados presentan distintos periodos de operación y que algunos registros incluyen varias temporadas.
+
+También se identificó que los campos temporales no siguen un único nivel de precisión. Algunos contienen fechas completas, mientras que otros solamente indican el año o el año y mes.
+
+En los valores que contienen únicamente el año o el año y mes, se utilizó el primer día del año o del mes como representación técnica para poder realizar las comparaciones. Esto no significa que dicha fecha corresponda al día exacto del evento.
+
+Además, los conteos de fechas encontradas representan apariciones de `DateObject`, por lo que los intervalos pueden aportar más de una fecha por registro.
+
+### C. Estadísticas numéricas
+
+**Objetivo:** Calcular los valores mínimos, máximos y promedios de los atributos numéricos para conocer sus rangos y características generales.
+
+**Procedimiento:** Se utilizaron las funciones de agregación `MIN()`, `MAX()`, `AVG()` y `COUNT()` de PostgreSQL.
+
+Debido a que las coordenadas estaban almacenadas como expresiones de texto (`GeoPosition`), se extrajeron sus componentes mediante expresiones regulares y se convirtieron a valores numéricos.
+
+**Resultados:**
+
+| Atributo | Registros | Mínimo | Máximo | Promedio |
+|---|---:|---:|---:|---:|
+| Latitud | 8,648 | 17.7099 | 64.86275 | 39.168435 |
+| Longitud | 8,648 | -166.54 | -64.7043 | -90.963754 |
+| MarketID | 8,677 | 1,000,001 | 2,000,036 | 1,009,412.242134 |
+
+**Interpretación:**
+
+Se identificaron 8,648 registros con coordenadas geográficas que pudieron extraerse y convertirse correctamente a valores numéricos.
+
+Los rangos de latitud y longitud permiten observar la extensión geográfica de los mercados incluidos en el conjunto de datos.
+
+Por otra parte, `MarketID` presenta valores numéricos entre 1,000,001 y 2,000,036. Sin embargo, al tratarse de un identificador, su promedio no tiene una interpretación cuantitativa significativa.
+
+### D. Duplicados categóricos
+
+**Objetivo:** Identificar valores categóricos que aparecen repetidamente en diferentes registros y detectar posibles diferencias en su escritura.
+
+**Procedimiento:** Se analizaron los atributos `MarketName`, `City`, `County`, `State` y `Location`.
+
+Se utilizaron las funciones `COUNT()`, `COUNT(DISTINCT)` y `ROW_NUMBER()`. También se aplicaron `LOWER()` y `TRIM()` para agrupar valores que presentan diferencias de mayúsculas, minúsculas o espacios exteriores.
+
+**Resultados:**
+
+Algunos de los valores repetidos más frecuentes fueron:
+
+**Ciudades:**
+
+| Categoría | Cantidad de registros |
+|---|---:|
+| New York | 130 |
+| Washington | 62 |
+| Chicago | 60 |
+| Philadelphia | 51 |
+| Columbia | 34 |
+
+**Condados:**
+
+| Categoría | Cantidad de registros |
+|---|---:|
+| Los Angeles County | 125 |
+| Cook County | 108 |
+| New York County | 58 |
+| Middlesex County | 57 |
+
+**Tipos de ubicación:**
+
+| Categoría | Cantidad de registros |
+|---|---:|
+| Local government building grounds | 945 |
+| Private business parking lot | 716 |
+| Other | 585 |
+| Closed-off public street | 279 |
+
+**Nombres de mercados:**
+
+| Categoría | Cantidad de registros | Variantes de escritura |
+|---|---:|---:|
+| El Mercado Familiar | 34 | 2 |
+| Main Street Farmers Market | 10 | 2 |
+| Winter Farmers Market and Meal for Hope | 9 | 1 |
+
+**Interpretación:**
+
+La repetición de valores en atributos como ciudad, condado y tipo de ubicación es esperada, ya que diferentes mercados pueden compartir características geográficas o comerciales.
+
+También se identificaron nombres de mercados repetidos y algunas variantes de escritura. Sin embargo, la coincidencia de nombres no implica necesariamente que los registros correspondan al mismo establecimiento.
+
+Por lo tanto, estos resultados deberán considerarse durante la limpieza, especialmente para distinguir diferencias de escritura de posibles registros duplicados.
+
+### E. Columnas redundantes
+
+**Objetivo:** Identificar atributos que contienen información repetida o parcialmente redundante, para evaluar posibles mejoras en la estructura de la base de datos.
+
+**Procedimiento:** Se comparó la información geográfica contenida en `State`, `CityEntity` y `County`.
+
+Mediante expresiones regulares se extrajo el nombre del estado de cada atributo y se contabilizaron las coincidencias y diferencias entre ellos.
+
+**Resultados:**
+
+| Comparación | Registros comparables | Coincidencias | Diferencias |
+|---|---:|---:|---:|
+| State vs CityEntity | 8,202 | 8,201 | 1 |
+| State vs County | 8,153 | 8,151 | 2 |
+
+**Interpretación:**
+
+Se identificó una importante redundancia parcial en la información geográfica.
+
+Tanto `CityEntity` como `County` contienen información sobre el estado que también se encuentra almacenada en `State`.
+
+Esta repetición sugiere que, durante el proceso de normalización, será conveniente evaluar la separación de las entidades geográficas para evitar almacenar innecesariamente la misma información en distintos atributos.
+
+No se propone eliminar columnas en esta etapa, ya que cada una representa un nivel geográfico diferente y existen discrepancias que requieren revisión.
+
+### F. Distribución categórica
+
+**Objetivo:** Contar el número de registros correspondientes a cada categoría de los atributos cualitativos para conocer las características predominantes de los mercados agrícolas.
+
+**Procedimiento:** Se utilizaron las funciones `COUNT()` y funciones de ventana para calcular las frecuencias y porcentajes de las categorías.
+
+Se analizaron principalmente los atributos relacionados con la ubicación geográfica, los métodos de pago aceptados y los productos ofrecidos.
+
+**Resultados:**
+
+**Distribución por estado:**
+
+| Estado | Mercados | Porcentaje |
+|---|---:|---:|
+| California | 764 | 8.80% |
+| New York | 673 | 7.76% |
+| Michigan | 342 | 3.94% |
+| Ohio | 335 | 3.86% |
+| Illinois | 328 | 3.78% |
+| Massachusetts | 323 | 3.72% |
+
+**Distribución por tipo de ubicación:**
+
+| Categoría | Mercados | Porcentaje |
+|---|---:|---:|
+| Not Available | 5,707 | 65.77% |
+| Local government building grounds | 945 | 10.89% |
+| Private business parking lot | 716 | 8.25% |
+| Other | 585 | 6.74% |
+| Closed-off public street | 279 | 3.22% |
+
+**Métodos de pago y programas de asistencia:**
+
+La siguiente tabla presenta la cantidad y proporción de mercados que registran el valor `True` en cada atributo.
+
+| Atributo | Mercados con True | Porcentaje |
+|---|---:|---:|
+| Credit | 4,861 | 56.02% |
+| WIC | 2,644 | 30.47% |
+| WICcash | 1,295 | 14.92% |
+| SFMNP | 2,752 | 31.72% |
+| SNAP | 2,727 | 31.43% |
+
+**Productos ofrecidos:**
+
+| Producto | Mercados con True | Porcentaje |
+|---|---:|---:|
+| Vegetables | 5,461 | 62.94% |
+| BakedGoods | 4,974 | 57.32% |
+| Honey | 4,571 | 52.68% |
+| Jams | 4,536 | 52.28% |
+| Fruits | 4,510 | 51.98% |
+| Herbs | 4,478 | 51.61% |
+
+**Interpretación:**
+
+California y New York son los estados con mayor cantidad de mercados registrados dentro de la muestra analizada.
+
+En cuanto a los métodos de pago, se observa que la aceptación de tarjetas de crédito es más frecuente que la participación en los programas WIC, WICcash, SFMNP y SNAP.
+
+Entre los productos, las verduras, los productos horneados, la miel, las mermeladas y las frutas presentan las mayores frecuencias de disponibilidad reportada.
+
+También se identificó una cantidad considerable de valores `Unknown` en los atributos de productos. Por lo tanto, los porcentajes deben interpretarse considerando que una parte de la información no está confirmada.
+
+En los atributos de productos, 3,044 registros (35.08%) presentan el valor `Unknown`. En `Organic`, esta cantidad asciende a 5,089 registros (58.65%).
+
+Los porcentajes de las tablas se calcularon respecto al total de 8,677 registros.
+
+### G. Valores nulos
+
+**Objetivo:** Contabilizar los valores nulos y faltantes de cada columna para identificar los atributos con mayor ausencia de información.
+
+**Procedimiento:** Se utilizó `COUNT(*) FILTER()` para contabilizar los diferentes tipos de valores faltantes.
+
+Debido a que los datos originales contienen expresiones como `Missing["NotAvailable"]` y `Missing["Unknown"]`, fue necesario distinguir estos marcadores de los valores `NULL` propios de PostgreSQL. También se contabilizaron las cadenas vacías.
+
+**Resultados:**
+
+Se identificaron los siguientes atributos con mayor cantidad de valores faltantes:
+
+| Atributo | Valores faltantes | Porcentaje |
+|---|---:|---:|
+| Season4Date | 8,671 | 99.93% |
+| Season4Time | 8,671 | 99.93% |
+| Season3Time | 8,603 | 99.15% |
+| Season3Date | 8,599 | 99.10% |
+| YouTube | 8,528 | 98.28% |
+| Season2Time | 8,263 | 95.23% |
+| Season2Date | 8,248 | 95.06% |
+| OtherMedia | 8,032 | 92.57% |
+| Twitter | 7,700 | 88.74% |
+| Location | 5,707 | 65.77% |
+| Organic | 5,089 | 58.65% |
+| Facebook | 4,895 | 56.41% |
+| Website | 3,466 | 39.94% |
+| Season1Date | 3,300 | 38.03% |
+| Season1Time | 3,155 | 36.36% |
+
+También se identificaron valores faltantes en `Zip` (959), `County` (478), `CityEntity` (432), `Address` (284), `City` (39) y `Coordinates` (29).
+
+**Observaciones adicionales:**
+
+- Ninguna de las 59 columnas presentó valores `NULL` reales de PostgreSQL.
+- En `Facebook` se identificaron 4,886 cadenas vacías y 9 marcadores `Missing["NotAvailable"]`.
+- En `City` se identificaron 39 cadenas vacías.
+- Los atributos de productos presentan 3,044 registros con `Missing["Unknown"]`, mientras que `Organic` presenta 5,089.
+
+**Interpretación:**
+
+La ausencia de valores `NULL` reales no significa que toda la información esté disponible. El conjunto de datos utiliza diferentes representaciones textuales para indicar información faltante o desconocida.
+
+La falta de información es especialmente elevada en los campos de temporadas posteriores y redes sociales.
+
+Por lo tanto, será necesario estandarizar los valores faltantes durante el proceso de limpieza y conservar la distinción entre información no disponible y datos desconocidos.
+
+### H. Identificación de inconsistencias
+
+**Objetivo:** Identificar posibles errores de formato, valores inesperados y discrepancias entre los atributos del conjunto de datos.
+
+**Procedimiento:** Se realizaron verificaciones mediante consultas SQL para revisar:
+
+- Valores distintos de `True`, `False` y `Missing["Unknown"]` en los atributos de productos y métodos de pago.
+- Formatos de códigos postales.
+- Validez sintáctica y rangos geográficos de las coordenadas.
+- Estructura de los enlaces de Facebook, Twitter y YouTube.
+- Coincidencia de los estados indicados en `State`, `CityEntity` y `County`.
+
+**Resultados:**
+
+| Revisión | Atributo | Registros afectados |
+|---|---|---:|
+| Valores booleanos inesperados | Campos de productos y pagos | 0 |
+| Formato incorrecto de código postal | Zip | 0 |
+| Coordenadas inválidas o fuera de rango | Coordinates | 0 |
+| Formato de enlace no estándar | Facebook | 758 |
+| Formato de enlace no estándar | Twitter | 114 |
+| Formato de enlace no estándar | YouTube | 52 |
+| Estado diferente al de CityEntity | CityEntity | 1 |
+| Estado diferente al de County | County | 2 |
+
+**Interpretación:**
+
+No se identificaron valores inesperados en los atributos booleanos analizados. Asimismo, los códigos postales y las coordenadas que se pudieron evaluar cumplieron con los patrones establecidos en las consultas.
+
+Las principales observaciones se encontraron en los atributos relacionados con redes sociales:
+
+- Facebook presentó 758 registros cuyo contenido no sigue el formato estandarizado de enlace utilizado en la consulta.
+- Twitter presentó 114 registros con esta característica.
+- YouTube presentó 52 registros con esta característica.
+
+Estos resultados no implican necesariamente que todos los enlaces sean inválidos, ya que algunos campos pueden contener nombres de perfiles u otras referencias textuales.
+
+Por otra parte, se identificaron tres discrepancias geográficas: una entre `State` y `CityEntity`, y dos entre `State` y `County`.
+
+Estos casos deberán revisarse antes de realizar las transformaciones correspondientes.
+
+## 2.5. Conclusiones del análisis exploratorio
+
+El análisis exploratorio permitió identificar diferentes características y problemas de calidad presentes en el conjunto de datos original.
+
+Entre los hallazgos más importantes se encuentran:
+
+1. `MarketID` es el único atributo que presenta valores completamente únicos y permite identificar individualmente los mercados.
+2. Los atributos temporales contienen diferentes formatos y niveles de precisión, por lo que necesitan transformaciones antes de utilizarlos como fechas en un esquema relacional.
+3. Las coordenadas permiten estudiar la distribución geográfica de los mercados, aunque 29 registros no cuentan con coordenadas interpretables.
+4. Existe información geográfica repetida entre `State`, `CityEntity` y `County`, lo que deberá considerarse durante el diseño de las entidades.
+5. Los atributos relacionados con productos y métodos de pago permiten analizar las características comerciales de los mercados.
+6. Se identificaron cantidades importantes de información faltante, especialmente en horarios, temporadas y redes sociales.
+7. Se detectaron diferencias de formato en algunos enlaces y tres discrepancias entre atributos geográficos.
