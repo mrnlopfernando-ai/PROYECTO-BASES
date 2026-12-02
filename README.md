@@ -638,3 +638,43 @@ Entre los hallazgos más importantes se encuentran:
 5. Los atributos relacionados con productos y métodos de pago permiten analizar las características comerciales de los mercados.
 6. Se identificaron cantidades importantes de información faltante, especialmente en horarios, temporadas y redes sociales.
 7. Se detectaron diferencias de formato en algunos enlaces y tres discrepancias entre atributos geográficos.
+
+
+# 3. Normalización
+
+## 3.1. Identificación de dependencias funcionales
+
+La tabla original `staging_farmers_markets` contiene información de 8,677 mercados agrícolas. Durante el análisis exploratorio se comprobó que el atributo `MarketID` presenta 8,677 valores distintos y ningún valor nulo.
+
+Por lo tanto, `MarketID` funciona como identificador único de cada mercado y determina los demás atributos registrados en la tabla.
+
+La principal dependencia funcional identificada es:
+
+**MarketID → Todos los demás atributos**
+
+Esta dependencia comprende:
+
+- **Identificación:** `MarketName`.
+- **Contacto:** `Website`, `Facebook`, `Twitter`, `YouTube` y `OtherMedia`.
+- **Información geográfica:** `Address`, `City`, `CityEntity`, `County`, `State`, `Zip` y `Coordinates`.
+- **Operación:** `Location`, `Season1Date`, `Season1Time`, `Season2Date`, `Season2Time`, `Season3Date`, `Season3Time`, `Season4Date` y `Season4Time`.
+- **Métodos de pago:** `Credit`, `WIC`, `WICcash`, `SFMNP` y `SNAP`.
+- **Productos:** los atributos correspondientes a los productos ofrecidos por cada mercado.
+- **Actualización:** `UpdateTime`.
+
+Esta dependencia permite considerar a `MarketID` como la clave candidata principal de la relación original.
+
+## 3.2. Identificación preliminar de dependencias multivaluadas
+
+Además de las dependencias funcionales, la información del conjunto de datos permite identificar distintos grupos de características que pueden asociarse independientemente con cada mercado.
+
+Se consideran inicialmente las siguientes dependencias multivaluadas:
+
+- `MarketID ↠ Product`: un mercado puede ofrecer varios tipos de productos.
+- `MarketID ↠ PaymentMethod`: un mercado puede aceptar distintos métodos de pago o programas de asistencia.
+- `MarketID ↠ Season`: un mercado puede presentar diferentes temporadas de operación.
+- `Season ↠ Schedule`: cada temporada puede contener diferentes días y horarios de operación.
+
+Estas relaciones deberán representarse mediante tablas independientes durante el proceso de descomposición, conservando la información de disponibilidad y los valores desconocidos.
+
+El objetivo es evitar la generación de combinaciones innecesarias entre productos, métodos de pago y horarios, y conseguir un esquema que cumpla con la cuarta forma normal (4NF).
