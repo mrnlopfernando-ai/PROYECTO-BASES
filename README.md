@@ -1115,3 +1115,240 @@ Sin embargo, los atributos geográficos `City`, `CityEntity`, `County` y `State`
 Las pruebas realizadas identificaron dependencias geográficas y discrepancias que requieren una revisión adicional antes de afirmar que todas las relaciones del esquema cumplen formalmente con la cuarta forma normal.
 
 Por esta razón, la implementación actual se considera la descomposición relacional construida y validada para los grupos multivaluados principales. La justificación final de 4FN deberá considerar también la revisión de las dependencias geográficas restantes.
+
+# 4. Análisis de resultados
+
+Una vez implementado y validado el esquema relacional normalizado, se realizaron consultas SQL para analizar las características geográficas, comerciales y operativas de los mercados agrícolas.
+
+Las consultas utilizan las siete tablas del modelo normalizado y combinan operaciones de filtrado, agrupamiento, agregación y funciones de ventana como `DENSE_RANK()` y `SUM() OVER()`.
+
+El objetivo es identificar patrones en la distribución geográfica de los mercados, los productos que ofrecen, los métodos de pago que aceptan y sus temporadas de operación.
+
+## 4.1. Distribución geográfica de los mercados
+
+**Objetivo:** identificar las regiones que concentran la mayor cantidad de mercados agrícolas y calcular su participación porcentual respecto al total de registros.
+
+**Procedimiento:**
+
+Se utilizó la tabla `market` para agrupar los mercados de acuerdo con el estado o territorio registrado.
+
+Mediante `COUNT()` se calculó el número de mercados por región, mientras que una función de ventana con `SUM() OVER()` permitió obtener el porcentaje correspondiente a cada una.
+
+También se utilizó `DENSE_RANK()` para ordenar las regiones de acuerdo con la cantidad de mercados registrados.
+
+**Resultados:**
+
+Se identificaron 53 regiones, que incluyen los estados de Estados Unidos, el Distrito de Columbia, Puerto Rico y las Islas Vírgenes de los Estados Unidos.
+
+Las diez regiones con mayor cantidad de mercados son:
+
+| Región | Mercados | Porcentaje | Posición |
+|---|---:|---:|---:|
+| California | 764 | 8.80% | 1 |
+| New York | 673 | 7.76% | 2 |
+| Michigan | 342 | 3.94% | 3 |
+| Ohio | 335 | 3.86% | 4 |
+| Illinois | 328 | 3.78% | 5 |
+| Massachusetts | 323 | 3.72% | 6 |
+| Pennsylvania | 305 | 3.52% | 7 |
+| Wisconsin | 305 | 3.52% | 7 |
+| Missouri | 260 | 3.00% | 8 |
+| North Carolina | 257 | 2.96% | 9 |
+
+El total de mercados contabilizados entre las 53 regiones fue de 8,677.
+
+**Interpretación:**
+
+California y New York concentran la mayor cantidad de mercados agrícolas del conjunto de datos. Entre ambos reúnen 1,437 mercados, equivalentes aproximadamente al 16.56% del total.
+
+California destaca con 764 registros, seguida por New York con 673. En contraste, las Islas Vírgenes de los Estados Unidos presentan solamente cuatro mercados registrados.
+
+Estos resultados muestran que la distribución geográfica de los mercados no es uniforme y que determinadas regiones tienen una presencia considerablemente mayor dentro del directorio analizado.
+
+## 4.2. Productos más ofrecidos por región
+
+**Objetivo:** identificar los productos con mayor presencia en cada región y comparar las características de la oferta comercial de los mercados agrícolas.
+
+**Procedimiento:**
+
+Se utilizaron las tablas `market`, `market_product` y `product`.
+
+Se consideraron únicamente los mercados cuyo atributo `product_info_available` tiene el valor `TRUE`, ya que solamente estos cuentan con información conocida para los 29 atributos de productos.
+
+Se agruparon los mercados por región y producto, utilizando `COUNT(DISTINCT)` para contabilizar los mercados que ofrecen cada producto.
+
+Posteriormente, se calculó el porcentaje de disponibilidad respecto al total de mercados con información conocida en cada región.
+
+Finalmente, se utilizó `DENSE_RANK()` con una partición por región para identificar los cinco primeros niveles de productos más frecuentes. Cuando varios productos presentan la misma frecuencia, pueden compartir la misma posición.
+
+**Resultados:**
+
+La consulta devolvió 322 filas correspondientes a los productos con mayor frecuencia en 52 regiones.
+
+Algunos resultados representativos fueron:
+
+| Región | Producto | Mercados que lo ofrecen | Mercados con información conocida | Porcentaje |
+|---|---|---:|---:|---:|
+| California | Vegetables | 431 | 441 | 97.73% |
+| California | BakedGoods | 385 | 441 | 87.30% |
+| California | Honey | 378 | 441 | 85.71% |
+| New York | Vegetables | 466 | 477 | 97.69% |
+| New York | BakedGoods | 387 | 477 | 81.13% |
+| Iowa | BakedGoods | 105 | 106 | 99.06% |
+| Maine | Herbs | 59 | 65 | 90.77% |
+| Puerto Rico | Vegetables | 42 | 42 | 100.00% |
+| Puerto Rico | Fruits | 42 | 42 | 100.00% |
+| Puerto Rico | Honey | 42 | 42 | 100.00% |
+
+En términos de las posiciones obtenidas mediante `DENSE_RANK()`, los resultados muestran que:
+
+- `Vegetables` aparece en la primera posición en 47 regiones.
+- `BakedGoods` alcanza la primera posición en seis regiones.
+- `Herbs` aparece en primera posición en dos regiones.
+- En Puerto Rico, `Vegetables`, `Fruits` y `Honey` comparten la primera posición.
+
+**Interpretación:**
+
+Las verduras (`Vegetables`) constituyen uno de los productos con mayor presencia en el directorio y aparecen como el producto más frecuente en una gran cantidad de regiones.
+
+También se observan particularidades regionales. Por ejemplo, en Iowa los productos horneados (`BakedGoods`) ocupan la primera posición, mientras que en Maine destacan las hierbas (`Herbs`).
+
+Puerto Rico presenta un comportamiento particular: los 42 mercados con información conocida registran disponibilidad de verduras, frutas y miel.
+
+Estos resultados muestran que, aunque existen productos predominantes en la mayoría de las regiones, también hay diferencias en la oferta comercial de los mercados agrícolas.
+
+**Consideración sobre los datos:** el análisis excluye los mercados sin información positiva registrada en `market_product` y utiliza como denominador únicamente los mercados con información conocida sobre productos. Por lo tanto, los porcentajes no deben interpretarse como proporciones calculadas sobre todos los mercados de cada región.
+
+## 4.3. Aceptación de métodos de pago por región
+
+**Objetivo:** comparar la aceptación de diferentes métodos de pago y programas de asistencia entre las distintas regiones.
+
+**Procedimiento:**
+
+Se utilizaron las tablas `market`, `market_payment` y `payment_method`.
+
+Los mercados se agruparon por región y método de pago. Mediante `COUNT(DISTINCT)` se contabilizó la cantidad de mercados que aceptan cada método.
+
+Posteriormente, se calculó el porcentaje de aceptación respecto al total de mercados de cada región.
+
+Se utilizó `DENSE_RANK()` para identificar los métodos de pago con mayor aceptación dentro de cada región.
+
+**Resultados:**
+
+Se obtuvieron 245 filas correspondientes a 52 regiones.
+
+Al analizar los métodos que ocuparon la primera posición en cada región, se encontró que:
+
+| Método de pago | Regiones donde ocupa la primera posición |
+|---|---:|
+| Credit | 46 |
+| SFMNP | 5 |
+| WIC | 2 |
+
+En Wisconsin se registró un empate entre `Credit` y `WIC`, por lo que existen 53 resultados de primera posición distribuidos entre 52 regiones.
+
+Algunos ejemplos de los porcentajes de aceptación más relevantes son:
+
+| Región | Método de pago | Mercados que lo aceptan | Total de mercados | Porcentaje |
+|---|---|---:|---:|---:|
+| Puerto Rico | Credit | 42 | 42 | 100.00% |
+| District of Columbia | Credit | 45 | 54 | 83.33% |
+| Washington | Credit | 140 | 176 | 79.55% |
+| New Mexico | SFMNP | 48 | 68 | 70.59% |
+| Maryland | WIC | 111 | 163 | 68.10% |
+| Georgia | Credit | 109 | 155 | 70.32% |
+| Louisiana | SFMNP | 45 | 79 | 56.96% |
+
+**Interpretación:**
+
+El método de pago `Credit` ocupa la primera posición en la mayoría de las regiones analizadas, lo que indica una presencia importante de la aceptación de tarjetas de crédito dentro del directorio.
+
+Sin embargo, también existen regiones donde los programas de asistencia tienen una presencia destacada. Por ejemplo, `SFMNP` ocupa la primera posición en Alabama, Louisiana, Nebraska, New Mexico y West Virginia.
+
+En Maryland, `WIC` es el método con mayor cantidad de mercados participantes. En Wisconsin, comparte la primera posición con `Credit`.
+
+Puerto Rico presenta un resultado particular, ya que los 42 mercados registrados aceptan pagos mediante tarjetas de crédito.
+
+**Consideración sobre los datos:** la consulta devuelve únicamente los métodos de pago que presentan al menos una relación positiva en cada región. Por ello, los métodos con cero mercados que los aceptan no aparecen como filas con porcentaje igual a cero. Las Islas Vírgenes de los Estados Unidos tampoco aparecen en este resultado porque no se encontraron relaciones positivas registradas en `market_payment` para esa región.
+
+## 4.4. Cobertura de temporadas de operación por región
+
+**Objetivo:** analizar la distribución de las temporadas de operación de los mercados agrícolas y comparar su presencia entre las diferentes regiones.
+
+**Procedimiento:**
+
+Se utilizaron las tablas `market` y `market_season`.
+
+Se creó una combinación de las regiones con los cuatro números de temporada para poder contabilizar la presencia de cada temporada.
+
+Mediante `COUNT(DISTINCT)` se identificó la cantidad de mercados que cuentan con información para cada temporada. Posteriormente, se calculó su porcentaje respecto al total de mercados de cada región.
+
+También se utilizó `DENSE_RANK()` para ordenar las temporadas de acuerdo con su cobertura dentro de cada región.
+
+Para este análisis se considera que un mercado cuenta con una temporada registrada cuando existe una fila en `market_season`, es decir, cuando tiene información de fecha o de horario.
+
+**Resultados:**
+
+Al agregar los resultados de las 53 regiones, se obtuvo la siguiente distribución:
+
+| Temporada | Mercados con temporada registrada | Total de mercados | Cobertura |
+|---|---:|---:|---:|
+| Temporada 1 | 5,621 | 8,677 | 64.78% |
+| Temporada 2 | 433 | 8,677 | 4.99% |
+| Temporada 3 | 78 | 8,677 | 0.90% |
+| Temporada 4 | 6 | 8,677 | 0.07% |
+
+También se identificaron diferencias regionales en la cobertura de las temporadas.
+
+**Temporada 1:**
+
+| Región | Mercados con temporada | Total de mercados | Cobertura |
+|---|---:|---:|---:|
+| Puerto Rico | 42 | 42 | 100.00% |
+| Delaware | 31 | 36 | 86.11% |
+| District of Columbia | 46 | 54 | 85.19% |
+| Vermont | 80 | 97 | 82.47% |
+| New Mexico | 54 | 68 | 79.41% |
+
+**Temporada 2:**
+
+| Región | Mercados con temporada | Total de mercados | Cobertura |
+|---|---:|---:|---:|
+| Arizona | 20 | 96 | 20.83% |
+| Virginia | 35 | 255 | 13.73% |
+| Louisiana | 10 | 79 | 12.66% |
+| Vermont | 11 | 97 | 11.34% |
+
+En la temporada 3, South Carolina presentó la mayor cobertura, con seis mercados de 133 (4.51%).
+
+En la temporada 4, Oregon y Virginia presentaron dos mercados cada uno, equivalentes al 1.17% y 0.78% de sus respectivos totales.
+
+**Interpretación:**
+
+Los resultados muestran una concentración considerable de la información operativa en la primera temporada. El 64.78% de los mercados presenta información de fecha u horario para esta temporada, mientras que las temporadas posteriores aparecen con mucha menor frecuencia.
+
+La temporada 2 cuenta con información para apenas el 4.99% de los mercados. En las temporadas 3 y 4, la cobertura disminuye todavía más.
+
+Esto indica que la mayoría de los mercados del conjunto de datos tiene registrada principalmente una temporada de operación, aunque existen regiones donde se observa una mayor presencia de temporadas adicionales.
+
+Debe considerarse que la existencia de una temporada registrada no garantiza que estén disponibles simultáneamente su fecha y su horario, ya que basta con que exista alguno de los dos para generar una fila en `market_season`.
+
+## 4.5. Conclusiones del análisis de resultados
+
+Las consultas realizadas sobre el esquema normalizado permitieron identificar diferentes patrones geográficos, comerciales y operativos dentro del directorio de mercados agrícolas.
+
+Los principales hallazgos son:
+
+1. **Concentración geográfica:** California y New York son las regiones con mayor cantidad de mercados registrados, concentrando conjuntamente aproximadamente el 16.56% del total.
+
+2. **Oferta de productos:** `Vegetables` ocupa la primera posición en 47 regiones, lo que muestra su amplia presencia entre los mercados con información conocida sobre productos.
+
+3. **Diferencias regionales:** aunque las verduras predominan en la mayoría de las regiones, existen particularidades, como los productos horneados en Iowa y las hierbas en Maine.
+
+4. **Métodos de pago:** `Credit` es el método que ocupa la primera posición en la mayoría de las regiones. Sin embargo, programas como `SFMNP` y `WIC` también destacan en determinadas ubicaciones.
+
+5. **Temporadas de operación:** la primera temporada concentra la mayor parte de la información temporal, mientras que las temporadas segunda, tercera y cuarta presentan una cobertura considerablemente menor.
+
+En conjunto, estos resultados permiten conocer mejor la distribución y las características de los mercados agrícolas registrados, así como identificar diferencias entre regiones en cuanto a los productos ofrecidos, los métodos de pago aceptados y los periodos de operación.
+
+Las consultas también demuestran la utilidad del esquema normalizado, ya que permiten combinar información de distintas entidades mediante relaciones y llaves foráneas sin recurrir a los atributos repetidos de la tabla original.
