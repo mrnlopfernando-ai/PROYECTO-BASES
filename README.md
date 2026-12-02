@@ -1352,3 +1352,96 @@ Los principales hallazgos son:
 En conjunto, estos resultados permiten conocer mejor la distribución y las características de los mercados agrícolas registrados, así como identificar diferencias entre regiones en cuanto a los productos ofrecidos, los métodos de pago aceptados y los periodos de operación.
 
 Las consultas también demuestran la utilidad del esquema normalizado, ya que permiten combinar información de distintas entidades mediante relaciones y llaves foráneas sin recurrir a los atributos repetidos de la tabla original.
+
+## 5. API REST con FastAPI
+
+### 5.1. Descripción
+
+Se desarrolló una API REST con **FastAPI** para consultar y administrar los datos del proyecto mediante operaciones CRUD (*Create, Read, Update, Delete*).
+
+La API permite listar registros, consultar un registro específico, crear registros, actualizar registros y eliminarlos. También incluye un endpoint para revisar el estado de la conexión con la base de datos.
+
+### 5.2. Requisitos
+
+- Python
+- PostgreSQL
+- Las dependencias especificadas en `api/pyproject.toml`
+- La base de datos `farmers_markets` con el esquema del proyecto
+
+### 5.3. Configuración
+
+1. Entrar a la carpeta `api`:
+
+   ```bash
+   cd api
+   ```
+
+2. Crear el archivo `.env` a partir de `.env.example`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Editar `.env` y configurar los datos de conexión a PostgreSQL:
+
+   ```text
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_NAME=farmers_markets
+   DB_USER=your_username
+   DB_PASSWORD=your_password
+   ```
+
+   Se deben sustituir los valores de ejemplo por los datos correspondientes al entorno local.
+
+4. Instalar las dependencias:
+
+   ```bash
+   uv sync
+   ```
+
+### 5.4. Ejecución
+
+Desde la carpeta `api`, iniciar el servidor con:
+
+```bash
+uv run uvicorn main:app --reload
+```
+
+Una vez iniciado, la documentación interactiva de los endpoints está disponible en:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 5.5. Endpoints
+
+La API utiliza rutas generales que reciben el nombre de la tabla como parámetro.
+
+| Método | Ruta | Operación |
+|---|---|---|
+| GET | `/health/db` | Verificar el estado de la conexión con la base de datos |
+| GET | `/api/{table}` | Listar registros; admite `limit` y `offset` |
+| POST | `/api/{table}` | Crear un registro |
+| GET | `/api/{table}/record` | Consultar un registro |
+| PUT | `/api/{table}/record` | Actualizar un registro |
+| DELETE | `/api/{table}/record` | Eliminar un registro |
+
+Los parámetros y el cuerpo requerido para cada operación se pueden consultar en la documentación interactiva de FastAPI.
+
+### 5.6. Pruebas
+
+Se utilizaron los endpoints de `/docs` para probar las operaciones de la API. Las pruebas incluyeron la consulta de registros y el envío de solicitudes de creación, actualización y eliminación.
+
+La API devuelve respuestas HTTP para indicar el resultado de cada solicitud. Por ejemplo, una operación exitosa devuelve un código de la familia `2xx`, mientras que los errores de validación o conflictos con restricciones de la base de datos se reportan mediante códigos de error.
+
+### 5.7. Archivos de la API
+
+El código de la API se encuentra en la carpeta `api/` del repositorio:
+
+- `main.py`: definición de la aplicación y sus endpoints.
+- `database.py`: configuración de la conexión con PostgreSQL.
+- `pyproject.toml` y `uv.lock`: dependencias del proyecto.
+- `.env.example`: plantilla para configurar las variables de conexión.
+
+El archivo `.env` contiene credenciales locales y no debe subirse al repositorio.
