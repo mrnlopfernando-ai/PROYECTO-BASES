@@ -285,21 +285,42 @@ Por lo tanto, la tabla de staging contiene 8,677 registros correspondientes a 8,
 
 ## 2.3. Scripts SQL utilizados
 
-Los scripts del proyecto se encuentran organizados en la carpeta `sql/` del repositorio de GitHub.
+## 2.3. Scripts SQL utilizados
+
+Los scripts del proyecto se encuentran organizados en la carpeta `sql/` del repositorio de GitHub. Se desarrollaron consultas para la creación de la tabla de staging, el análisis exploratorio, la validación de dependencias y la construcción del esquema normalizado.
 
 | Archivo | Objetivo |
 |---|---|
-| [`01_create_staging.sql`](sql/01_create_staging.sql) | Crear la tabla inicial de staging con los 59 atributos originales. |
-| [`02_unique_attributes.sql`](sql/02_unique_attributes.sql) | Identificar atributos cuyos valores son completamente únicos. |
-| [`03_date_ranges.sql`](sql/03_date_ranges.sql) | Extraer las fechas almacenadas como texto y determinar sus rangos mínimos y máximos. |
-| [`04_numeric_statistics.sql`](sql/04_numeric_statistics.sql) | Calcular valores mínimos, máximos y promedios de los atributos numéricos y las coordenadas geográficas. |
-| [`05_categorical_duplicates.sql`](sql/05_categorical_duplicates.sql) | Identificar los valores categóricos que aparecen repetidamente en distintos registros. |
-| [`06_redundant_columns.sql`](sql/06_redundant_columns.sql) | Comparar información geográfica entre diferentes atributos para identificar posibles redundancias. |
-| [`07_categorical_distribution.sql`](sql/07_categorical_distribution.sql) | Obtener las frecuencias y porcentajes de las categorías presentes en los atributos categóricos. |
-| [`08_null_values.sql`](sql/08_null_values.sql) | Contabilizar valores nulos, marcadores de ausencia de información y cadenas vacías en cada columna. |
-| [`09_inconsistencies.sql`](sql/09_inconsistencies.sql) | Identificar posibles inconsistencias en valores booleanos, códigos postales, coordenadas, enlaces y atributos geográficos. |
+| `01_create_staging.sql` | Crear la tabla inicial de staging con los 59 atributos originales. |
+| `02_unique_attributes.sql` | Identificar atributos cuyos valores son completamente únicos. |
+| `03_date_ranges.sql` | Extraer fechas almacenadas como texto y determinar sus rangos mínimos y máximos. |
+| `04_numeric_statistics.sql` | Calcular valores mínimos, máximos y promedios de los atributos numéricos y las coordenadas geográficas. |
+| `05_categorical_duplicates.sql` | Identificar valores categóricos repetidos y posibles variantes de escritura. |
+| `06_redundant_columns.sql` | Comparar información geográfica entre diferentes atributos para identificar redundancias. |
+| `07_categorical_distribution.sql` | Obtener frecuencias y porcentajes de las categorías presentes en los atributos categóricos. |
+| `08_null_values.sql` | Contabilizar valores nulos, marcadores de ausencia de información y cadenas vacías. |
+| `09_inconsistencies.sql` | Identificar posibles inconsistencias en valores booleanos, códigos postales, coordenadas, enlaces y atributos geográficos. |
+| `10_validate_geographic_dependencies.sql` | Evaluar si los nombres de ciudades y condados permiten identificar un estado de manera unívoca. |
+| `11_analyze_multivalued_attributes.sql` | Analizar cuántos mercados registran múltiples productos y métodos de pago. |
+| `12_cross_analyze_products_payments.sql` | Examinar la coexistencia de múltiples productos y métodos de pago dentro de los mercados. |
+| `13_validate_geographic_composite_keys.sql` | Evaluar las combinaciones de nombres geográficos y estados como posibles llaves compuestas. |
+| `14_investigate_city_dependency_violation.sql` | Identificar las excepciones en la dependencia entre ciudad, estado y entidad geográfica. |
+| `15_inspect_maui_records.sql` | Inspeccionar los registros de Maui que presentan una excepción geográfica. |
+| `16_investigate_geographic_state_mismatches.sql` | Identificar discrepancias entre los estados y las entidades geográficas registradas. |
+| `17_audit_multivalued_statuses.sql` | Analizar los valores `True`, `False` y `Missing` de productos y métodos de pago. |
+| `18_validate_product_missingness_pattern.sql` | Comprobar si los valores faltantes de productos aparecen simultáneamente en los mercados. |
+| `19_count_normalized_relationships.sql` | Contabilizar las relaciones positivas de productos y métodos de pago que se utilizarán en el esquema normalizado. |
+| `20_inspect_staging_schema.sql` | Obtener la estructura y los tipos de datos de las 59 columnas de staging. |
+| `21_audit_market_seasons.sql` | Analizar la disponibilidad de fechas y horarios en las cuatro temporadas. |
+| `22_inspect_season_examples.sql` | Inspeccionar ejemplos de fechas y horarios de operación. |
+| `23_inspect_all_season_examples.sql` | Obtener ejemplos de las cuatro temporadas para comparar sus representaciones. |
+| `24_classify_season_formats.sql` | Clasificar los formatos de fechas y horarios y contabilizar sus distintas representaciones. |
+| `25_count_season_schedule_segments.sql` | Contabilizar los horarios individuales después de separar las cadenas que contienen varios horarios. |
+| `26_create_normalized_schema.sql` | Crear las siete tablas del esquema relacional implementado y sus restricciones. |
+| `27_load_normalized_data.sql` | Cargar los datos desde la tabla de staging hacia las siete tablas normalizadas. |
+| `28_validate_normalized_load.sql` | Validar las cantidades de registros cargados en las tablas normalizadas. |
 
-Los scripts se ejecutaron sobre la tabla `public.staging_farmers_markets` y sus resultados se utilizaron para documentar el análisis exploratorio.
+Los scripts se ejecutaron sobre la base de datos `farmers_markets`, utilizando PostgreSQL y DBeaver. Los resultados de las consultas exploratorias se documentan en las secciones correspondientes de este README.
 
 ## 2.4. Análisis exploratorio con SQL
 
@@ -864,3 +885,233 @@ Los scripts utilizados para crear, cargar y validar el esquema se encuentran en 
 - `26_create_normalized_schema.sql`: creación de las siete tablas y sus restricciones.
 - `27_load_normalized_data.sql`: carga de los datos desde la tabla de staging.
 - `28_validate_normalized_load.sql`: validación de las cantidades de registros cargados.
+
+## 3.4. Validación de dependencias funcionales
+
+Durante el proceso de normalización se analizaron distintas dependencias funcionales para identificar qué atributos permiten determinar otros valores dentro del conjunto de datos.
+
+### 3.4.1. Dependencia funcional principal
+
+La dependencia funcional principal identificada es:
+
+\[
+MarketID \rightarrow Todos\ los\ atributos\ del\ mercado
+\]
+
+Esta dependencia se justifica porque cada uno de los 8,677 registros tiene un identificador `MarketID` único y no nulo.
+
+En consecuencia, `MarketID` funciona como llave primaria de la entidad `market`.
+
+En el esquema normalizado también se identifican las siguientes dependencias:
+
+| Dependencia funcional | Justificación |
+|---|---|
+| `product_id → product_name` | Cada identificador de producto corresponde a un nombre único. |
+| `payment_id → payment_name` | Cada identificador de método de pago corresponde a un nombre único. |
+| `(market_id, season_number) → date_expression` | Cada mercado tiene como máximo un registro para cada número de temporada. |
+| `(market_id, season_number, schedule_number) → schedule_text` | Cada horario individual queda identificado dentro de una temporada de un mercado. |
+
+Estas dependencias se corresponden con las llaves primarias definidas en las tablas del esquema normalizado.
+
+### 3.4.2. Dependencias geográficas
+
+También se analizaron las relaciones entre ciudades, condados y estados para evaluar si los nombres geográficos podían utilizarse como identificadores.
+
+Los resultados fueron los siguientes:
+
+| Dependencia evaluada | Resultado | Conclusión |
+|---|---|---|
+| `City → State` | 633 nombres de ciudades aparecen asociados a más de un estado. | No es una dependencia funcional válida. |
+| `County → State` | 295 nombres de condados aparecen asociados a más de un estado. | No es una dependencia funcional válida. |
+| `(CityName, State) → CityEntity` | Una combinación presenta más de una entidad geográfica. | No se cumple completamente. |
+| `(CountyName, State) → County` | Cero incumplimientos en 2,242 combinaciones evaluadas. | Se cumple en los casos evaluados. |
+
+La excepción encontrada para las ciudades corresponde a Maui, Hawaii. El valor original de `City` aparece como Maui en dos registros, mientras que `CityEntity` identifica dos ciudades distintas: Lahaina y Kihei.
+
+Esto indica que el atributo `City` no siempre representa el nombre de una ciudad y puede contener una referencia a una región geográfica más amplia.
+
+Por lo tanto, no se considera adecuado utilizar únicamente `City` como identificador de una entidad geográfica.
+
+Respecto a los condados, la combinación de nombre y estado no presentó incumplimientos entre las 2,242 combinaciones que pudieron evaluarse mediante las expresiones utilizadas. Este resultado debe interpretarse dentro del alcance de los registros que pudieron analizarse.
+
+### 3.4.3. Discrepancias geográficas identificadas
+
+Durante la validación también se localizaron tres registros con diferencias entre la ubicación indicada en `State` y las entidades geográficas asociadas.
+
+| MarketID | Mercado | Discrepancia identificada |
+|---:|---|---|
+| 1000401 | Emmons County Farmers Market | El estado indica South Dakota, mientras que el condado indica North Dakota. |
+| 1002594 | COFFO Harvest Farmers' Market | El estado indica Florida, mientras que `CityEntity` indica Camaguey, Cuba. |
+| 1006283 | Scottsville Farmers Market | El estado indica Virginia, mientras que el condado indica New York. |
+
+Estos registros se conservaron sin modificaciones en la tabla de staging. No se realizaron correcciones arbitrarias, ya que no se dispone de información suficiente para determinar con certeza cuál de las ubicaciones es correcta.
+
+Los resultados muestran la importancia de conservar y documentar las excepciones encontradas durante la transformación de los datos.
+
+## 3.5. Identificación de dependencias multivaluadas
+
+El análisis de los atributos de productos y métodos de pago permitió identificar dos grupos de información que pueden asociarse independientemente a cada mercado.
+
+Las dependencias multivaluadas consideradas son:
+
+\[
+MarketID \twoheadrightarrow Product
+\]
+
+\[
+MarketID \twoheadrightarrow PaymentMethod
+\]
+
+Estas dependencias representan el hecho de que un mercado puede ofrecer varios tipos de productos y aceptar diferentes métodos de pago, sin que un producto específico tenga que estar asociado a un método de pago particular.
+
+### 3.5.1. Análisis de productos y métodos de pago
+
+Se identificaron 29 atributos relacionados con productos y cinco atributos relacionados con métodos de pago.
+
+Los resultados del análisis fueron:
+
+| Grupo de atributos | Mercados con más de un valor | Porcentaje | Máximo por mercado |
+|---|---:|---:|---:|
+| Productos | 5,564 | 64.12% | 28 |
+| Métodos de pago | 3,795 | 43.74% | 5 |
+
+También se analizó cuántos mercados presentan simultáneamente múltiples valores en ambos grupos:
+
+| Clasificación | Mercados | Porcentaje |
+|---|---:|---:|
+| Varios productos y varios métodos de pago | 3,683 | 42.45% |
+| Varios productos, pero no varios métodos de pago | 1,881 | 21.68% |
+| Varios métodos de pago, pero no varios productos | 112 | 1.29% |
+| Ninguno de los dos | 3,001 | 34.59% |
+| **Total** | **8,677** | **100%** |
+
+Estos resultados muestran que ambos grupos de atributos pueden contener múltiples valores asociados a un mismo mercado.
+
+La independencia entre los grupos se considera una propiedad del modelo conceptual: los métodos de pago describen cómo se realizan las transacciones, mientras que los productos describen qué ofrece el establecimiento. Los conteos de coexistencia apoyan la identificación de los grupos multivaluados, aunque por sí solos no constituyen una demostración formal de independencia.
+
+### 3.5.2. Tratamiento de valores desconocidos
+
+Se realizó una auditoría de los estados de los 29 atributos de productos y los cinco métodos de pago.
+
+Los resultados agregados fueron:
+
+| Grupo | Valores evaluados | True | False | Missing |
+|---|---:|---:|---:|---:|
+| Productos | 251,633 | 75,297 | 88,060 | 88,276 |
+| Métodos de pago | 43,385 | 14,279 | 29,106 | 0 |
+
+En los atributos de productos se identificó que la ausencia de información sigue un patrón particular:
+
+| Situación | Mercados |
+|---|---:|
+| Los 29 atributos tienen información conocida | 5,633 |
+| Los 29 atributos están marcados como `Missing` | 3,044 |
+| **Total** | **8,677** |
+
+No se encontraron mercados con valores faltantes únicamente en algunos de los 29 atributos de productos.
+
+En cambio, los cinco atributos correspondientes a métodos de pago presentan información completa.
+
+Para conservar esta distinción, se incorporó el atributo `product_info_available` en la tabla `market`.
+
+Este atributo permite diferenciar entre mercados con información conocida y mercados cuya información sobre productos es desconocida.
+
+### 3.5.3. Dependencias multivaluadas de temporadas y horarios
+
+También se identificaron conjuntos de información temporal asociados a los mercados:
+
+\[
+MarketID \twoheadrightarrow Season
+\]
+
+\[
+(MarketID, SeasonNumber) \twoheadrightarrow Schedule
+\]
+
+Cada mercado puede tener hasta cuatro temporadas de operación, y cada temporada puede contener varios horarios.
+
+El análisis de las temporadas identificó los siguientes registros:
+
+| Temporada | Horarios individuales | Mercados con horario |
+|---|---:|---:|
+| 1 | 7,084 | 5,522 |
+| 2 | 506 | 414 |
+| 3 | 86 | 74 |
+| 4 | 7 | 6 |
+| **Total** | **7,683** | **6,016** |
+
+Debido a que algunos horarios se encontraban almacenados en una misma cadena separados por punto y coma, se decidió dividirlos en registros individuales.
+
+Las fechas originales se conservaron como texto para evitar perder información sobre sus diferentes niveles de precisión, ya que pueden contener expresiones `DateObject[...]` e `Interval[...]`.
+
+## 3.6. Proceso de descomposición y normalización
+
+A partir de los análisis realizados, se diseñó una descomposición que separa los grupos independientes de productos, métodos de pago y temporadas de operación.
+
+El proceso de transformación se llevó a cabo de la siguiente manera:
+
+### Paso 1. Identificación de la entidad principal
+
+Se identificó `MarketID` como la llave primaria de los mercados agrícolas, debido a que presenta 8,677 valores distintos y ningún valor nulo.
+
+Por lo tanto, se creó la tabla `market` para almacenar la información general de cada establecimiento.
+
+### Paso 2. Separación del catálogo de productos
+
+Los 29 atributos booleanos de productos se transformaron en un catálogo independiente llamado `product`.
+
+Posteriormente, se creó la tabla intermedia `market_product`, que almacena las relaciones entre los mercados y los productos que ofrecen.
+
+Esta separación permite representar una relación muchos a muchos sin mantener 29 columnas independientes dentro de la tabla principal.
+
+### Paso 3. Separación de los métodos de pago
+
+Los cinco atributos de métodos de pago se transformaron en el catálogo `payment_method`.
+
+La relación entre los mercados y los métodos aceptados se almacena en `market_payment`.
+
+Así, los datos de productos y métodos de pago no necesitan almacenarse combinados en una misma tabla.
+
+### Paso 4. Separación de las temporadas
+
+Los ocho atributos originales de temporadas se encontraban distribuidos en cuatro pares de columnas de fecha y horario.
+
+Se creó `market_season` para almacenar un registro por mercado y número de temporada.
+
+Su llave primaria compuesta es:
+
+\[
+(MarketID, SeasonNumber)
+\]
+
+La expresión original de fecha se conserva en `date_expression`.
+
+### Paso 5. Separación de los horarios
+
+Los horarios múltiples de una misma temporada se separaron en registros individuales dentro de `market_season_schedule`.
+
+Su llave primaria compuesta es:
+
+\[
+(MarketID, SeasonNumber, ScheduleNumber)
+\]
+
+De esta manera, cada horario queda relacionado con una única temporada de un mercado.
+
+### Paso 6. Validación de la descomposición
+
+Una vez creadas las tablas, se ejecutó el script de carga y posteriormente se verificaron las cantidades de registros.
+
+Los resultados coincidieron con los valores calculados previamente en el análisis exploratorio.
+
+La separación de productos, métodos de pago y horarios permite evitar almacenar sus múltiples valores independientes en una misma relación y facilita la consulta de cada conjunto de información.
+
+### 3.6.1. Alcance de la normalización
+
+El esquema implementado representa la descomposición de los grupos multivaluados de productos, métodos de pago y temporadas identificados durante el análisis.
+
+Sin embargo, los atributos geográficos `City`, `CityEntity`, `County` y `State` todavía se conservan dentro de `market` en sus representaciones originales.
+
+Las pruebas realizadas identificaron dependencias geográficas y discrepancias que requieren una revisión adicional antes de afirmar que todas las relaciones del esquema cumplen formalmente con la cuarta forma normal.
+
+Por esta razón, la implementación actual se considera la descomposición relacional construida y validada para los grupos multivaluados principales. La justificación final de 4FN deberá considerar también la revisión de las dependencias geográficas restantes.
