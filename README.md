@@ -1117,6 +1117,110 @@ Las pruebas realizadas identificaron dependencias geográficas y discrepancias q
 
 Por esta razón, la implementación actual se considera la descomposición relacional construida y validada para los grupos multivaluados principales. La justificación final de 4FN deberá considerar también la revisión de las dependencias geográficas restantes.
 
+## 3.7. Justificación de la descomposición y cuarta forma normal (4FN)
+
+### 3.7.1. Criterio de cuarta forma normal
+
+Una relación se encuentra en cuarta forma normal (4FN) cuando, para toda dependencia multivaluada no trivial `X ↠ Y`, el conjunto de atributos `X` constituye una superllave de la relación.
+
+El problema que se busca evitar es almacenar en una misma relación diferentes conjuntos de valores que dependen de una misma entidad, pero que son independientes entre sí. Esto puede generar combinaciones innecesarias y redundancia de información.
+
+En el conjunto de datos original, los productos y métodos de pago se encuentran representados mediante columnas indicadoras. Aunque cada mercado aparece una sola vez mediante `MarketID`, estos atributos representan dos conjuntos de información asociados independientemente a cada establecimiento.
+
+Para estudiar su estructura lógica se consideran las siguientes dependencias multivaluadas:
+
+- `MarketID ↠ Product`: un mercado puede ofrecer diferentes productos.
+- `MarketID ↠ PaymentMethod`: un mercado puede aceptar diferentes métodos de pago.
+- `MarketID ↠ Season`: un mercado puede tener diferentes temporadas de operación.
+- `(MarketID, SeasonNumber) ↠ Schedule`: una temporada de un mercado puede contener varios horarios individuales.
+
+Las dos primeras dependencias representan conjuntos conceptualmente independientes: los productos describen qué ofrece un mercado, mientras que los métodos de pago describen las formas en que los consumidores pueden realizar sus transacciones.
+
+La consulta `12_cross_analyze_products_payments.sql` permitió examinar la coexistencia de varios productos y métodos de pago en un mismo mercado. La independencia entre ambos grupos se fundamenta también en su significado dentro del dominio del problema; la coexistencia de varios valores, por sí sola, no demuestra matemáticamente dicha independencia.
+
+Es importante señalar que estas dependencias multivaluadas se interpretan a partir de los conjuntos de valores representados por las columnas indicadoras del archivo original. La tabla de staging conserva una fila por mercado, por lo que las dependencias multivaluadas no aparecen directamente como múltiples filas con el mismo `MarketID`.
+
+### 3.7.2. Problema de almacenar conjuntos independientes en una misma relación
+
+Para ilustrar el problema, considérese una representación conceptual que almacene simultáneamente los productos y métodos de pago de cada mercado.
+
+Si un mercado ofrece varios productos y acepta distintos métodos de pago, almacenar ambos conjuntos en una sola relación podría producir todas las combinaciones posibles entre productos y métodos de pago.
+
+Esto generaría redundancia, ya que la disponibilidad de un producto no depende necesariamente de un método de pago específico.
+
+En esta representación conceptual, `MarketID` no sería una superllave, debido a que un mercado podría generar múltiples tuplas correspondientes a sus diferentes productos y métodos de pago.
+
+Por lo tanto, las dependencias multivaluadas identificadas no cumplirían el criterio de 4FN mientras ambos conjuntos permanecieran combinados en una misma relación.
+
+### 3.7.3. Descomposición de las dependencias multivaluadas
+
+Para eliminar el problema anterior, se separaron los conjuntos independientes en relaciones diferentes.
+
+La descomposición implementada fue:
+
+**Productos**
+
+- `product`: almacena el catálogo de productos.
+- `market_product`: relaciona cada mercado con los productos que ofrece.
+
+La llave primaria de `market_product` es:
+
+`(market_id, product_id)`
+
+**Métodos de pago**
+
+- `payment_method`: almacena el catálogo de métodos de pago.
+- `market_payment`: relaciona cada mercado con los métodos que acepta.
+
+La llave primaria de `market_payment` es:
+
+`(market_id, payment_id)`
+
+**Temporadas y horarios**
+
+- `market_season`: almacena las temporadas de cada mercado.
+- `market_season_schedule`: almacena individualmente los horarios correspondientes a cada temporada.
+
+Las llaves primarias son:
+
+`market_season: (market_id, season_number)`
+
+`market_season_schedule: (market_id, season_number, schedule_number)`
+
+De esta manera, los productos, métodos de pago y horarios ya no se almacenan como conjuntos independientes dentro de una misma relación.
+
+### 3.7.4. Comprobación de las relaciones resultantes
+
+El esquema final está compuesto por siete tablas:
+
+| Tabla | Llave primaria | Función dentro del modelo |
+|---|---|---|
+| `market` | `market_id` | Información general de cada mercado. |
+| `product` | `product_id` | Catálogo de productos. |
+| `market_product` | `(market_id, product_id)` | Relación entre mercados y productos. |
+| `payment_method` | `payment_id` | Catálogo de métodos de pago. |
+| `market_payment` | `(market_id, payment_id)` | Relación entre mercados y métodos de pago. |
+| `market_season` | `(market_id, season_number)` | Temporadas de operación. |
+| `market_season_schedule` | `(market_id, season_number, schedule_number)` | Horarios individuales. |
+
+En las tablas de catálogo, los identificadores determinan sus respectivos nombres.
+
+En las tablas de relación, las llaves compuestas identifican cada asociación entre entidades y no contienen atributos descriptivos adicionales que dependan de una sola parte de la llave.
+
+En `market_season`, la combinación de mercado y número de temporada determina la expresión de fechas correspondiente. En `market_season_schedule`, la llave compuesta completa determina la descripción de cada horario.
+
+Por lo tanto, respecto a las dependencias multivaluadas identificadas para productos, métodos de pago, temporadas y horarios, la descomposición elimina la coexistencia de conjuntos independientes dentro de una misma relación.
+
+### 3.7.5. Tratamiento de excepciones y alcance de la normalización
+
+Durante el análisis exploratorio también se identificaron posibles redundancias en los atributos geográficos `City`, `CityEntity`, `County` y `State`.
+
+Las pruebas mostraron que los nombres de ciudades y condados no identifican por sí solos un estado de manera unívoca. También se encontró una excepción en la combinación de ciudad y estado para los registros de Maui, así como tres discrepancias entre las entidades geográficas y el estado registrado.
+
+Por esta razón, los atributos geográficos se conservaron en la tabla `market` utilizando sus representaciones originales. No se crearon tablas geográficas independientes debido a que las inconsistencias identificadas requieren una revisión adicional antes de establecer llaves y dependencias geográficas definitivas.
+
+En consecuencia, la justificación de 4FN presentada se refiere a la descomposición de los grupos multivaluados identificados y documentados en este proyecto. La revisión de las dependencias geográficas constituye una limitación del modelo implementado y evita afirmar que todas las posibles dependencias del conjunto de datos han quedado eliminadas.
+
 # 4. Análisis de resultados
 
 Una vez implementado y validado el esquema relacional normalizado, se realizaron consultas SQL para analizar las características geográficas, comerciales y operativas de los mercados agrícolas.
@@ -1432,10 +1536,19 @@ Los parámetros y el cuerpo requerido para cada operación se pueden consultar e
 
 ### 5.6. Pruebas
 
-Se utilizaron los endpoints de `/docs` para probar las operaciones de la API. Las pruebas incluyeron la consulta de registros y el envío de solicitudes de creación, actualización y eliminación.
+Se realizaron pruebas iniciales de funcionamiento utilizando la documentación interactiva de Swagger.
 
-La API devuelve respuestas HTTP para indicar el resultado de cada solicitud. Por ejemplo, una operación exitosa devuelve un código de la familia `2xx`, mientras que los errores de validación o conflictos con restricciones de la base de datos se reportan mediante códigos de error.
+Primero, se verificó la conexión entre FastAPI y PostgreSQL mediante el endpoint `/health/db`. La respuesta HTTP 200 confirmó la conexión con la base de datos `farmers_markets` y permitió recuperar el total de 8,677 mercados.
 
+Posteriormente, se probaron las operaciones de consulta:
+
+| Endpoint | Resultado |
+|---|---|
+| `GET /health/db` | Conexión exitosa con PostgreSQL. |
+| `GET /api/market?limit=5&offset=0` | Consulta exitosa de cinco mercados. |
+| `GET /api/product?limit=29&offset=0` | Consulta exitosa de los 29 productos. |
+
+Las operaciones de creación, actualización y eliminación se encuentran implementadas en la API mediante sus respectivos endpoints. No se realizó una validación exhaustiva de todas las operaciones para cada una de las siete tablas.
 ### 5.7. Archivos de la API
 
 El código de la API se encuentra en la carpeta `api/` del repositorio:
