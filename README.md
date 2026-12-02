@@ -1,4 +1,5 @@
-# PROYECTO - BASES DE DATOS
+AUTOR 224052 FERNANDO ENRIQUE MORENO LÓPEZ
+# PROYECTO - BASES DE DATOS 
 
 ## Análisis de mercados agrícolas de Estados Unidos
 
