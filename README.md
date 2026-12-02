@@ -678,3 +678,112 @@ Se consideran inicialmente las siguientes dependencias multivaluadas:
 Estas relaciones deberán representarse mediante tablas independientes durante el proceso de descomposición, conservando la información de disponibilidad y los valores desconocidos.
 
 El objetivo es evitar la generación de combinaciones innecesarias entre productos, métodos de pago y horarios, y conseguir un esquema que cumpla con la cuarta forma normal (4NF).
+
+3.3  Diagrama Entidad-Relación 
+
+### 3.3. Diagrama Entidad-Relación
+
+```mermaid
+erDiagram
+    MARKET ||--|| MARKET_LOCATION : tiene
+    STATE ||--o{ CITY : contiene
+    STATE ||--o{ COUNTY : contiene
+    CITY ||--o{ MARKET_LOCATION : ubica
+    COUNTY ||--o{ MARKET_LOCATION : ubica
+
+    MARKET ||--o{ MARKET_CONTACT : tiene
+    CONTACT_TYPE ||--o{ MARKET_CONTACT : clasifica
+
+    MARKET ||--o{ SEASON : presenta
+    SEASON ||--o{ SEASON_SCHEDULE : incluye
+
+    MARKET ||--o{ MARKET_PRODUCT : ofrece
+    PRODUCT ||--o{ MARKET_PRODUCT : registra
+
+    MARKET ||--o{ MARKET_PAYMENT : acepta
+    PAYMENT_METHOD ||--o{ MARKET_PAYMENT : registra
+
+    MARKET {
+        bigint MarketID PK
+        text MarketName
+        text UpdateTime
+    }
+
+    MARKET_LOCATION {
+        bigint MarketID PK, FK
+        text Address
+        text Zip
+        numeric Latitude
+        numeric Longitude
+        text LocationType
+        int CityID FK
+        int CountyID FK
+    }
+
+    STATE {
+        int StateID PK
+        text StateName
+    }
+
+    CITY {
+        int CityID PK
+        text CityName
+        int StateID FK
+    }
+
+    COUNTY {
+        int CountyID PK
+        text CountyName
+        int StateID FK
+    }
+
+    CONTACT_TYPE {
+        int ContactTypeID PK
+        text ContactType
+    }
+
+    MARKET_CONTACT {
+        int ContactID PK
+        bigint MarketID FK
+        int ContactTypeID FK
+        text ContactValue
+    }
+
+    SEASON {
+        int SeasonID PK
+        bigint MarketID FK
+        int SeasonNumber
+        date StartDate
+        date EndDate
+    }
+
+    SEASON_SCHEDULE {
+        int ScheduleID PK
+        int SeasonID FK
+        text Weekday
+        time OpeningTime
+        time ClosingTime
+    }
+
+    PRODUCT {
+        int ProductID PK
+        text ProductName
+    }
+
+    MARKET_PRODUCT {
+        bigint MarketID PK, FK
+        int ProductID PK, FK
+        text AvailabilityStatus
+    }
+
+    PAYMENT_METHOD {
+        int PaymentMethodID PK
+        text PaymentName
+    }
+
+    MARKET_PAYMENT {
+        bigint MarketID PK, FK
+        int PaymentMethodID PK, FK
+        text AcceptanceStatus
+    }
+```
